@@ -1,0 +1,315 @@
+# TheTap
+
+[![CI](https://github.com/muunleit-projects/TheTap/actions/workflows/ci.yml/badge.svg)](https://github.com/muunleit-projects/TheTap/actions/workflows/ci.yml)
+
+TheTap is a macOS menu bar app that checks in the background which Homebrew packages are outdated. It announces new updates with a notification and, on a click, starts all upgrades in Terminal.
+
+> **Status:** TheTap 1.0.0 is released and runs in daily use. Install it with [Homebrew](#install-with-homebrew), download it from [Releases](https://github.com/muunleit-projects/TheTap/releases) (see [Download and install](#download-and-install)) or build it yourself from the source (see [Build from source](#build-from-source)).
+
+> **Language note:** The app's interface is in German. This README quotes button names, messages and macOS dialog texts exactly as they appear, in German, followed by an English translation in parentheses. The translations are explanations, not the official English wording of macOS.
+
+The idea comes from [show_updates](https://github.com/muunleit-projects/show_updates), a Go app that runs `brew update` and `brew outdated` at login and shows the result in a window. TheTap rebuilds the idea in Swift: instead of a window, there is a menu bar icon that checks on its own.
+
+## Features
+
+- **Overview in the menu bar:** The icon shows the state and the number of available updates.
+- **Package list:** Formulae and casks with the installed and the new version. Pinned packages appear greyed out with a pin symbol and are not counted, because `brew upgrade` skips them.
+- **Automatic checks:** shortly after launch, then at the configured interval (default: every 6 hours), after waking from sleep, and as soon as the network is back.
+- **Notifications only for new things:** TheTap speaks up only when new outdated packages appear, not on every check. You can start the upgrade straight from the notification.
+- **Upgrade in Terminal:** „Alles aktualisieren“ (_Upgrade all_) starts `brew upgrade` in the Terminal app, so casks that need a password can ask for it. Afterwards the list refreshes by itself.
+- **Calm when things go wrong:** Without a network TheTap shows „Offline“ instead of an error. Single failures of automatic checks stay silent; an error appears only from the third one in a row. Details go to a log file.
+- **Settings** for the check interval, casks with their own updater, notifications and launching at login.
+- **No third-party libraries:** only Apple frameworks and the Swift standard library.
+
+## Usage
+
+### Menu bar icon
+
+TheTap has no Dock icon; it lives only in the menu bar.
+
+| Icon                | Meaning                                                              |
+| ------------------- | -------------------------------------------------------------------- |
+| Mug                 | Not checked yet, everything up to date, or offline                   |
+| Filled mug + number | Updates available; the number does not count pinned packages         |
+| Circular arrows     | Check in progress                                                    |
+| Warning triangle    | Error; the description is in the panel, the details are in the log   |
+
+### Panel
+
+A click on the icon opens the panel:
+
+- **Header** with the state (e.g. „3 Updates verfügbar“, _3 updates available_) and the time of the last check („Zuletzt geprüft: vor 12 Min.“, _Last checked: 12 min. ago_).
+- **List** of the outdated packages, formulae first, then casks, each as `installed → new`.
+- **Alles aktualisieren** (_Upgrade all_): starts the upgrade in Terminal. The button is active only if at least one package that is not pinned is outdated.
+- **Jetzt prüfen** (_Check now_): refreshes the Homebrew data immediately and checks. An error is shown right away.
+- **Log öffnen** (_Open log_): appears only when there is an error.
+- **Einstellungen …** (_Settings …_) and **Beenden** (_Quit_).
+
+### Upgrade
+
+„Alles aktualisieren“ writes a small script to the temporary folder and opens it in the Terminal app. The script runs `brew upgrade --greedy --no-ask` (`--greedy` only if „Casks mit eigenem Updater einbeziehen“, _include casks with their own updater_, is switched on). At the end it reports back to TheTap via `thetap://recheck`, the list is reloaded, and the window waits for a key press so you can read the output of brew in peace. If you abort the upgrade with Ctrl+C or close the Terminal window, the script reports back to TheTap as well, and the list is reloaded.
+
+While the upgrade is running, TheTap starts no check of its own, so that `brew update` and `brew upgrade` do not get in each other's way. If, for whatever reason, no message arrives from the script, the „Upgrade läuft“ (_upgrade running_) state ends by itself after two hours.
+
+## Requirements
+
+- macOS 26 (Tahoe) or newer
+- [Homebrew](https://brew.sh/), installed under `/opt/homebrew` (Apple silicon) or `/usr/local` (Intel)
+
+To [build from source](#build-from-source) you also need:
+
+- Xcode 26 or newer. Only the compiler, the SDK and `xcodebuild` are needed; you do not have to open Xcode's user interface.
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
+
+## Install with Homebrew
+
+TheTap has its own Homebrew tap (a tap is an additional package source for brew). It is not in the official `homebrew/cask` repository, because the app is not notarized. Install it in Terminal:
+
+```sh
+brew tap muunleit-projects/tap
+brew trust --cask muunleit-projects/tap/thetap
+brew install --cask muunleit-projects/tap/thetap
+```
+
+- **`brew trust`:** Homebrew loads packages from third-party taps only after you have explicitly trusted them. The second command trusts exactly this one cask. Whether `brew install` with the full name alone would be enough has not been tested, so the trust step stays in.
+- **Approval in macOS:** The app installed this way is also signed ad hoc and not notarized, so macOS blocks it on first launch, just like a downloaded copy. Follow [First launch: approval in macOS](#first-launch-approval-in-macos).
+- **Updating:** If a newer version appears in the tap, `thetap` shows up in TheTap's package list, and „Alles aktualisieren“ (_Upgrade all_) updates it. In Terminal, `brew upgrade --cask thetap` does the same. The test of such an update is described under [Updating](#updating).
+- **Uninstalling:** `brew uninstall --cask thetap` removes the app. With `--zap` the settings and the log file are removed as well: `brew uninstall --zap --cask thetap`.
+
+## Download and install
+
+Ready-built versions are available under [Releases](https://github.com/muunleit-projects/TheTap/releases). They contain code for Apple silicon and Intel; so far only Apple silicon has been tested. Pre-releases are marked as „Pre-release“ there.
+
+1. Download the latest `TheTap-….zip` file.
+2. Double-click the ZIP in Finder. `TheTap.app` appears next to it.
+3. Drag `TheTap.app` into the „Programme“ (_Applications_) folder.
+
+### First launch: approval in macOS
+
+TheTap is signed ad hoc and not notarized, because there is no Apple Developer account. For that reason macOS blocks the downloaded app on first launch until you approve it. The texts below are quoted from macOS 26 in German; in other languages they read differently.
+
+1. Double-click `TheTap.app` in „Programme“. macOS reports „„TheTap“ nicht geöffnet“ (_"TheTap" not opened_; „Apple konnte nicht überprüfen, ob „TheTap“ frei von Schadsoftware ist …“, _Apple could not verify that "TheTap" is free of malware …_). Click **Fertig** (_Done_), not „In den Papierkorb legen“ (_Move to Trash_).
+2. Open the System Settings → **Datenschutz & Sicherheit** (_Privacy & Security_) and scroll to the „Sicherheit“ (_Security_) section. It says „„TheTap“ wurde blockiert, um deinen Mac zu schützen.“ (_"TheTap" was blocked to protect your Mac._). Click **Dennoch öffnen** (_Open anyway_).
+3. In the dialog „„TheTap“ öffnen?“ (_Open "TheTap"?_) click **Dennoch öffnen** again.
+4. macOS asks for an admin user name and password. Enter them and confirm with **OK**. TheTap starts.
+
+From then on the app starts without a warning.
+
+Alternatively, you can do it in Terminal. The command removes the "downloaded from the internet" mark, after which the app starts without a warning:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/TheTap.app
+```
+
+### Updating
+
+**Installed via Homebrew** (`brew install --cask muunleit-projects/tap/thetap`): If a newer version appears in the tap, `thetap` shows up in TheTap's package list. „Alles aktualisieren“ quits TheTap, replaces the app in „Programme“ and opens it again. In the test (from `1.0.0-beta.1` to `1.0.0`) the approval in „Datenschutz & Sicherheit“, the notification permission and „Beim Anmelden starten“ (_Launch at login_) were all kept, and macOS asked neither for a new approval nor whether Terminal may control TheTap. During the update Homebrew warns that the signature changed and that macOS might ask at the next launch; in the test this had no consequences.
+
+**Downloaded as a ZIP:** Close TheTap with „Beenden“ in the panel, download the new version and replace the old one in „Programme“. In one test, replacing a locally built copy with `TheTap-0.1.0-test.1` kept the notification permission and the login item entry. Whether the approval in „Datenschutz & Sicherheit“ is needed again for a newer downloaded version has not been tested yet.
+
+## Build from source
+
+```sh
+git clone https://github.com/muunleit-projects/TheTap.git
+cd TheTap
+scripts/install.sh
+```
+
+`install.sh` builds the release version for your Mac's architecture, quits a running TheTap, replaces `/Applications/TheTap.app`, verifies the signature and starts the app. You need write access to `/Applications` for that. A copy you built yourself needs no approval in „Datenschutz & Sicherheit“.
+
+**Updating:** Fetch the latest state and run the script again:
+
+```sh
+git pull
+scripts/install.sh
+```
+
+## First run
+
+1. The mug icon appears in the menu bar. The first check runs about 10 seconds after launch.
+2. macOS asks for permission to send notifications with the banner „Mitteilungen von „TheTap““ (_Notifications from "TheTap"_). A click on the banner opens the System Settings; switch on „Mitteilungen erlauben“ (_Allow notifications_) there. If no notifications arrive afterwards, quit TheTap once with „Beenden“ and start it again.
+3. If TheTap should start at every login: panel → „Einstellungen …“ → switch on „Beim Anmelden starten“.
+
+## Settings
+
+You open the window in the panel via „Einstellungen …“. All values are kept after a restart.
+
+| Setting (as shown in the app)         | Default        | Effect                                                                                                                                                                  |
+| ------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Beim Anmelden starten                 | off            | _Launch at login._ Adds TheTap to the macOS login items. If macOS is waiting for your approval, the button „Anmeldeobjekte öffnen“ (_Open login items_) takes you there. |
+| Prüfintervall                         | Alle 6 Stunden | _Check interval._ Every hour, every 3, 6 or 12 hours, or once a day. A change takes effect immediately, without a restart.                                              |
+| Casks mit eigenem Updater einbeziehen | on             | _Include casks with their own updater._ Corresponds to `brew --greedy` and applies to checking and upgrading, from the next call on.                                    |
+| Mitteilungen senden                   | on             | _Send notifications._ Switches TheTap's notifications off. If notifications are not allowed in macOS, the window shows a button that opens the System Settings.         |
+| Log im Finder zeigen                  | –              | _Show log in Finder._ Selects the log file in Finder.                                                                                                                   |
+
+You should switch on „Beim Anmelden starten“ only with the copy in `/Applications`. If there are several copies of the app, it is not certain which one macOS starts at login.
+
+## Troubleshooting
+
+### Messages in the panel
+
+| Message                                                                  | Meaning                                                                                                                           |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| „Homebrew nicht gefunden. Erwartet unter /opt/homebrew oder /usr/local.“ | _Homebrew not found._ `brew` is not in any of the expected places.                                                                |
+| „brew hat nicht rechtzeitig geantwortet. Neuer Versuch folgt.“           | _brew did not answer in time; a new attempt follows._ Time limit exceeded (10 minutes for `brew update`, 2 minutes for `brew outdated`). |
+| „brew meldet einen Fehler. Details im Log.“                              | _brew reports an error; details in the log._ brew ended with an error, e.g. because you are running a brew command yourself or the network is flaky. |
+| „Unerwartete Antwort von brew. Details im Log.“                          | _Unexpected answer from brew; details in the log._ The output of `brew outdated` was not valid JSON.                              |
+
+### Log file
+
+TheTap writes error details to `~/Library/Logs/TheTap/thetap.log`: for every failure the command, the exit code and the last 200 lines of brew's output, plus errors when starting the upgrade. From 1 MB the file is renamed to `thetap.log.1` and a new one is started. You open it via „Log öffnen“ in the panel, or find it via „Log im Finder zeigen“ in the settings.
+
+The entry for „Homebrew nicht gefunden“ lists all folders that were searched, which is practically the app's `PATH` including paths from your home folder. Keep that in mind before you share the log publicly.
+
+### System log
+
+What TheTap decides (for example whether a check starts or why it is skipped) is in the system log. Follow it live in Terminal:
+
+```sh
+log stream --predicate 'subsystem == "io.github.muunleit-projects.thetap"'
+```
+
+Looking back, e.g. over the last half hour:
+
+```sh
+log show --last 30m --predicate 'subsystem == "io.github.muunleit-projects.thetap"'
+```
+
+The categories are `check`, `scheduler`, `upgrade`, `notifications` and `settings`. Alternatively, the Console app shows the same entries if you filter by the subsystem.
+
+### Resetting values
+
+Quit TheTap with „Beenden“ first.
+
+```sh
+# Reset the check interval to the default (6 hours)
+defaults delete io.github.muunleit-projects.thetap checkInterval
+
+# Forget packages that were already announced; the next check announces all outdated packages again
+defaults delete io.github.muunleit-projects.thetap notifiedPackages
+```
+
+## Development
+
+### Build and run
+
+```sh
+scripts/build.sh            # debug build
+scripts/build.sh Release    # release build; further parameters go to xcodebuild unchanged
+scripts/run.sh              # build debug, quit a running TheTap, start the new build
+```
+
+`build.sh` uses XcodeGen to generate the project `TheTap.xcodeproj` from `project.yml` and builds it with `xcodebuild` into the `build/` folder (debug under `build/Build/Products/Debug/TheTap.app`). The Xcode project is generated and not checked in. Changes to the project belong in `project.yml`; this also applies to `App/Info.plist`, which XcodeGen generates but which is checked in.
+
+> **Never two copies at once:** The debug build and the installed app have the same bundle ID. If both are running, `thetap://recheck` may end up in the wrong one. `scripts/run.sh` therefore quits every running TheTap. After developing, you start the installed copy again with `open /Applications/TheTap.app`.
+
+### Visual Studio Code
+
+The project is set up for VS Code with the official [Swift extension](https://marketplace.visualstudio.com/items?itemName=swiftlang.swift-vscode). These tasks are available via **Terminal → Run Task …**:
+
+| Task        | Command                                                       |
+| ----------- | ------------------------------------------------------------- |
+| Test        | `swift test` in `Packages/BrewCheck`                          |
+| CLI         | `swift run brewcheck-cli --no-update` in `Packages/BrewCheck` |
+| App bauen   | `scripts/build.sh`                                            |
+| App starten | `scripts/run.sh`                                              |
+
+(„App bauen“ = _build app_, „App starten“ = _start app_.)
+
+### Tests
+
+```sh
+swift test --package-path Packages/BrewCheck
+```
+
+The core library is tested with Swift Testing without running a real brew: a `FakeRunner` replaces the commands, and JSON samples in `Tests/BrewCheckTests/Fixtures/` replace brew's output. The tests must not depend on the machine's environment; as a cross-check this run must be green as well:
+
+```sh
+HOMEBREW_NO_AUTO_UPDATE=1 swift test --package-path Packages/BrewCheck
+```
+
+The code in `App/` lies outside the package and is checked by hand.
+
+### Command line
+
+`brewcheck-cli` checks like the app but prints the result in Terminal. It is meant for testing the core logic without the app:
+
+```sh
+cd Packages/BrewCheck
+swift run brewcheck-cli [--no-update] [--no-greedy] [--json]
+```
+
+| Option        | Effect                                    |
+| ------------- | ----------------------------------------- |
+| `--no-update` | Skip `brew update` (quick test run)       |
+| `--no-greedy` | Do not include casks with their own updater |
+| `--json`      | Output as JSON instead of a table         |
+
+Exit code 0 for a successful check, 1 for an error, 2 for unknown options.
+
+### Testing the check schedule
+
+To avoid waiting hours for the automatic check, you can shorten the interval in Terminal, e.g. to 3 minutes (quit the app first):
+
+```sh
+defaults write io.github.muunleit-projects.thetap checkInterval -float 180
+```
+
+A value outside the selection applies, but is not shown in the settings window. Afterwards reset it with `defaults delete io.github.muunleit-projects.thetap checkInterval`.
+
+### App icon
+
+The master image is in the repo as `design/AppIcon-1024.png` (1024 × 1024 pixels, with transparency). `scripts/make-icons.sh` uses `sips` to generate the ten sizes in `App/Assets.xcassets/AppIcon.appiconset` from it; `project.yml` points to them via `ASSETCATALOG_COMPILER_APPICON_NAME`. After changing the master image, run the script again.
+
+### CI and release
+
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs the tests and builds the app on a macOS 26 runner on every push to `main` and on every pull request.
+
+A tag of the form `vX.Y.Z` starts [`release.yml`](.github/workflows/release.yml): the workflow tests the package, builds the app for Apple silicon and Intel, packs it as a ZIP and attaches it to a GitHub release. Tags with a hyphen (e.g. `v0.2.0-beta.1`) are published as „Pre-release“. The exact procedure is described in [`docs/RELEASE.md`](docs/RELEASE.md) (in German).
+
+## Structure
+
+All logic that does not need a user interface lives in the BrewCheck library; the app is a thin shell around it.
+
+```text
+TheTap.app (SwiftUI) ─┐
+                      ├──► BrewCheck (library) ──► brew update / brew outdated
+brewcheck-cli ────────┘
+
+TheTap.app ──.command script──► Terminal: brew upgrade ──thetap://recheck──► TheTap.app
+```
+
+```text
+TheTap/
+├── App/                    # menu bar app: state, check schedule, notifications, upgrade, log file
+│   ├── Views/              # menu bar icon, panel, package list, settings
+│   └── Assets.xcassets/    # app icon (generated from design/)
+├── Packages/BrewCheck/
+│   ├── Sources/BrewCheck/     # find and run brew, parse JSON, rules, error texts
+│   ├── Sources/BrewCheckCLI/  # brewcheck-cli
+│   └── Tests/BrewCheckTests/  # tests including JSON samples
+├── design/                 # master image of the app icon
+├── scripts/                # build.sh, run.sh, install.sh, make-icons.sh
+├── docs/                   # build plan, status, specification, release guide (in German)
+├── project.yml             # XcodeGen description of the app project
+└── .github/workflows/      # CI and release
+```
+
+## Good to know
+
+- **No App Sandbox:** An app in the sandbox would not be allowed to start `brew`. TheTap runs `brew update` and `brew outdated`, and `brew upgrade` only on your click. The app itself sends nothing to the network; only brew loads data.
+- **Ad hoc signature:** TheTap is signed ad hoc and not notarized (no Apple Developer account). For a copy you built yourself this is no problem: notifications and launching at login work with it. A downloaded copy has to be approved on first launch (see [Download and install](#download-and-install)).
+- **Stored values:** Settings and the list of already announced packages are stored in `UserDefaults` under the bundle ID `io.github.muunleit-projects.thetap`.
+
+## More documentation
+
+The files in `docs/` are written in German.
+
+- [`docs/PLAN.md`](docs/PLAN.md): build plan with fixed decisions, architecture and phases
+- [`docs/SPEC.md`](docs/SPEC.md): technical specification and tested behavior
+- [`docs/STATUS.md`](docs/STATUS.md): current state of development
+- [`docs/RELEASE.md`](docs/RELEASE.md): release procedure via GitHub and the Homebrew tap
+
+## License
+
+[MIT](LICENSE) © 2026 muunleit-projects
