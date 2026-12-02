@@ -86,7 +86,9 @@ xattr -dr com.apple.quarantine /Applications/TheTap.app
 
 ### Aktualisieren
 
-TheTap über „Beenden“ im Panel schließen, die neue Version herunterladen und die alte in „Programme“ ersetzen. In einem Test blieben beim Ersetzen einer lokal gebauten Kopie durch `TheTap-0.1.0-test.1` die Mitteilungs-Erlaubnis und der Eintrag in den Anmeldeobjekten erhalten. Ob die Freigabe in „Datenschutz & Sicherheit“ bei einer neueren heruntergeladenen Version erneut nötig ist, ist noch nicht geprüft.
+**Über Homebrew installiert** (`brew install --cask muunleit-projects/tap/thetap`): Erscheint eine neuere Version im Tap, steht `thetap` in der Paketliste von TheTap. „Alles aktualisieren“ beendet TheTap, ersetzt die App in „Programme“ und öffnet sie wieder. Im Test (von `1.0.0-beta.1` auf `1.0.0`) blieben dabei die Freigabe in „Datenschutz & Sicherheit“, die Mitteilungs-Erlaubnis und „Beim Anmelden starten“ erhalten, und macOS fragte weder nach einer neuen Freigabe noch danach, ob Terminal TheTap steuern darf. Homebrew warnt beim Update, dass sich die Signatur geändert hat und macOS beim nächsten Start nachfragen könnte; im Test blieb das ohne Folgen.
+
+**Als ZIP heruntergeladen:** TheTap über „Beenden“ im Panel schließen, die neue Version herunterladen und die alte in „Programme“ ersetzen. In einem Test blieben beim Ersetzen einer lokal gebauten Kopie durch `TheTap-0.1.0-test.1` die Mitteilungs-Erlaubnis und der Eintrag in den Anmeldeobjekten erhalten. Ob die Freigabe in „Datenschutz & Sicherheit“ bei einer neueren heruntergeladenen Version erneut nötig ist, ist noch nicht geprüft.
 
 ## Selbst bauen
 
