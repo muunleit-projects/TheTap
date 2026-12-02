@@ -4,7 +4,7 @@
 
 TheTap is a macOS menu bar app that checks in the background which Homebrew packages are outdated. It announces new updates with a notification and, on a click, starts all upgrades in Terminal.
 
-> **Status:** TheTap 1.0.0 is released and runs in daily use. Download it from [Releases](https://github.com/muunleit-projects/TheTap/releases) (see [Download and install](#download-and-install)) or build it yourself from the source (see [Build from source](#build-from-source)).
+> **Status:** TheTap 1.0.0 is released and runs in daily use. Install it with [Homebrew](#install-with-homebrew), download it from [Releases](https://github.com/muunleit-projects/TheTap/releases) (see [Download and install](#download-and-install)) or build it yourself from the source (see [Build from source](#build-from-source)).
 
 > **Language note:** The app's interface is in German. This README quotes button names, messages and macOS dialog texts exactly as they appear, in German, followed by an English translation in parentheses. The translations are explanations, not the official English wording of macOS.
 
@@ -60,6 +60,21 @@ To [build from source](#build-from-source) you also need:
 
 - Xcode 26 or newer. Only the compiler, the SDK and `xcodebuild` are needed; you do not have to open Xcode's user interface.
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
+
+## Install with Homebrew
+
+TheTap has its own Homebrew tap (a tap is an additional package source for brew). It is not in the official `homebrew/cask` repository, because the app is not notarized. Install it in Terminal:
+
+```sh
+brew tap muunleit-projects/tap
+brew trust --cask muunleit-projects/tap/thetap
+brew install --cask muunleit-projects/tap/thetap
+```
+
+- **`brew trust`:** Homebrew loads packages from third-party taps only after you have explicitly trusted them. The second command trusts exactly this one cask. Whether `brew install` with the full name alone would be enough has not been tested, so the trust step stays in.
+- **Approval in macOS:** The app installed this way is also signed ad hoc and not notarized, so macOS blocks it on first launch, just like a downloaded copy. Follow [First launch: approval in macOS](#first-launch-approval-in-macos).
+- **Updating:** If a newer version appears in the tap, `thetap` shows up in TheTap's package list, and „Alles aktualisieren“ (_Upgrade all_) updates it. In Terminal, `brew upgrade --cask thetap` does the same. The test of such an update is described under [Updating](#updating).
+- **Uninstalling:** `brew uninstall --cask thetap` removes the app. With `--zap` the settings and the log file are removed as well: `brew uninstall --zap --cask thetap`.
 
 ## Download and install
 
