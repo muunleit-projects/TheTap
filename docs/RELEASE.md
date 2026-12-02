@@ -9,7 +9,7 @@ Ablauf für jeden Release. Gehört zu `docs/PLAN.md`; dessen Arbeitsregeln gelte
 - Tags mit Bindestrich (`v1.0.0-beta.1`) werden „Pre-release“. In die App kommt nur der Teil vor dem Bindestrich (`1.0.0`), weil macOS dort drei durch Punkte getrennte Zahlen erwartet. Die Build-Nummer (`CFBundleVersion`) ist die laufende Nummer des Workflows.
 - Solange Phase 6 nicht abgehakt ist, gibt es nur Vorabversionen; danach `v1.0.0`.
 - Ein Tag wird nie wiederverwendet. Bisher verbraucht: `v0.1.0-test.1` (Testrelease, gelöscht).
-- Die App ist ad hoc signiert und nicht notarisiert. Heruntergeladen blockiert macOS sie beim ersten Start; die Freigabe steht in der README unter „Erster Start: Freigabe in macOS“.
+- Die App ist ad hoc signiert und nicht notarisiert. Heruntergeladen blockiert macOS sie beim ersten Start; die Freigabe steht in der README unter „First launch: approval in macOS“.
 
 ## Ablauf
 

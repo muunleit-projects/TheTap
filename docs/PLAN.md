@@ -35,7 +35,7 @@ Der Nutzer hat keine Erfahrung mit Swift und Xcode, aber etwas mit Visual Studio
 - **Fachbegriffe erklären.** Beim ersten Auftreten eines Swift- oder Homebrew-Begriffs ein Satz Erklärung.
 - **Nichts erfinden.** Bei Unsicherheit über eine Apple-API, ein SF-Symbol, ein brew-Flag oder eine Cask-Angabe sagst du das offen und lässt den Nutzer nachprüfen (z. B. mit `brew <befehl> --help` oder `brew audit`), statt zu raten.
 - **Phasen-Abschluss.** Am Ende jeder Phase gehst du die Abnahmekriterien mit dem Nutzer durch; abgehakt wird erst, wenn er sie geprüft hat.
-- **Sprache.** Code, Bezeichner, Kommentare und Commit-Messages auf Englisch; alle Texte, die der Nutzer in der App oder CLI sieht, auf Deutsch.
+- **Sprache.** Code, Bezeichner, Kommentare und Commit-Messages auf Englisch; alle Texte, die der Nutzer in der App oder CLI sieht, auf Deutsch. Die `README.md` ist englisch (siehe „Feste Entscheidungen“); die Dateien in `docs/` bleiben deutsch.
 - **Keine Fremdbibliotheken.** Nur Apple-Frameworks und die Swift-Standardbibliothek. XcodeGen ist ein Werkzeug, keine Abhängigkeit der App.
 - **Git.** Nach jedem abgeschlossenen Schritt nennst du die Befehle zum Committen und Pushen samt Commit-Nachricht. Das generierte `TheTap.xcodeproj` und der Ordner `build/` werden nicht eingecheckt. `App/Info.plist` erzeugt XcodeGen ebenfalls; sie wird aber eingecheckt und nur über `project.yml` geändert. Die GitHub-Actions-Prüfung ist eine zusätzliche Kontrolle; ihr Ergebnis meldet der Nutzer, wenn sie rot wird.
 
@@ -48,6 +48,7 @@ Diese Punkte sind mit dem Nutzer abgestimmt und werden nicht ohne Rücksprache g
 - **Entwicklungsumgebung:** VS Code mit der offiziellen Swift-Erweiterung (swiftlang); Xcode ist nur installiert (Compiler, SDK, `xcodebuild`). _Grund:_ Der Nutzer kennt VS Code; alles läuft per Befehl.
 - **Toolchain:** Lokal Xcode 27.1 mit Swift 6.4, in der CI Xcode 26.6 mit Swift 6.3.3. Deshalb `swift-tools-version: 6.0` in `Package.swift` und nur APIs, die es im SDK von Xcode 26 gibt. Maßstab ist die CI: Was dort nicht baut, gilt als Fehler. _Grund:_ Auch die Release-Builds entstehen auf dem GitHub-Runner.
 - **Sprache und UI:** Swift 6 im Sprachmodus 6, SwiftUI; AppKit nur, wo SwiftUI nicht reicht. _Grund:_ Menüleiste, Mitteilungen und Login-Start sind eingebaute macOS-Funktionen.
+- **Sprache der Dokumente:** Nur die `README.md` ist englisch (entschieden am 02.12.2026); die Dateien in `docs/` bleiben deutsch. Die App zeigt weiter deutsche Texte. Die README zitiert Knopfnamen, Meldungen der App und Dialogtexte von macOS unverändert auf Deutsch und erklärt sie in Klammern auf Englisch; diese Übersetzungen sind keine offiziellen englischen macOS-Wortlaute. _Grund:_ Die englischen Wortlaute der macOS-Dialoge sind nicht bekannt, und die Texte der App sind ohnehin deutsch.
 - **Form:** Menüleisten-App ohne Dock-Icon: `MenuBarExtra` mit Stil `.window`, `LSUIElement = YES`. _Grund:_ Ein Panel mit scrollbarer Paketliste und Knöpfen statt eines schlichten Menüs.
 - **Prüfung:** `brew update`, danach `brew outdated --json=v2 --greedy`. _Grund:_ Wie das Vorbild; `--greedy` erfasst auch Casks mit eigenem Updater.
 - **Standardwerte:** Prüfintervall alle 6 Stunden, „Casks mit eigenem Updater einbeziehen“ (`--greedy`) an (bestätigt am 24.11.2026). _Grund:_ Eine Woche Alltag (28.10. bis 08.11.2026) ohne Auffälligkeiten; beide Werte lassen sich in den Einstellungen ändern.
@@ -139,7 +140,7 @@ Jede Phase endet mit einem lauffähigen Stand und Kriterien, die der Nutzer selb
 | 7a – Build und Release über GitHub          | Version aus Build-Einstellungen, `release.yml`, Testrelease (gelöscht), README zum Download                                           | 27.10.2026 | `83a151f`      |
 | 7b – Update-Test über eigenen Homebrew-Tap  | Tap-Repo und Cask `thetap`, Schritt „Checksum“ in `release.yml`, `v1.0.0-beta.1` und `v1.0.0`, Update über „Alles aktualisieren“      | 02.12.2026 | `d96810c`      |
 
-Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026, vor dem 24.11.2026 und vor dem 02.12.2026). Was der Update-Test ergeben hat, steht in `SPEC.md` unter „Erprobtes Verhalten“ und in der README unter „Aktualisieren“.
+Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026, vor dem 24.11.2026 und vor dem 02.12.2026). Was der Update-Test ergeben hat, steht in `SPEC.md` unter „Erprobtes Verhalten“ und in der README unter „Updating“.
 
 ### Phase 8 – Homebrew-Tap veröffentlichen
 
@@ -152,7 +153,7 @@ Was für Nutzer des Taps gilt:
 
 Schritte (nach Phase 7b):
 
-1. README: Abschnitt „Mit Homebrew installieren“ mit Befehl, Freigabe (Verweis auf den vorhandenen Abschnitt), Update über „Alles aktualisieren“ oder `brew upgrade --cask thetap` und Deinstallation mit `brew uninstall --cask thetap` (mit `--zap` samt Einstellungen und Log).
+1. README (englisch): Abschnitt „Install with Homebrew“ mit Befehl, Freigabe (Verweis auf den vorhandenen Abschnitt), Update über „Alles aktualisieren“ oder `brew upgrade --cask thetap` und Deinstallation mit `brew uninstall --cask thetap` (mit `--zap` samt Einstellungen und Log).
 2. Optional: den Cask bei jedem Release automatisch aktualisieren. Das braucht einen Token mit Schreibrecht auf das Tap-Repo als Secret im TheTap-Repo; bis dahin von Hand nach `RELEASE.md`.
 
 Abnahme:
@@ -166,7 +167,6 @@ Abnahme:
 Diese Punkte sind noch nicht entschieden oder geklärt. Trage die Antwort unter „Feste Entscheidungen“ (oder in `SPEC.md` unter „Erprobtes Verhalten“) ein und lösche den Punkt.
 
 - [ ] **Quarantäne im Cask:** Ein `postflight`-Block im Cask könnte nach der Installation `xattr -dr com.apple.quarantine` ausführen. Dann entfiele die Freigabe, aber auch die Prüfung durch Gatekeeper, ohne dass der Nutzer davon etwas merkt. Stand: Phase 7b ist durch, der Cask hat keinen solchen Block; bei der Installation über brew waren die Freigabe-Dialoge nötig, beim Update nicht. Die Entscheidung steht an. Ob Homebrew das in fremden Taps weiter zulässt, ist nicht geprüft.
-- [ ] **README auf Englisch** (gewünscht am 02.12.2026): Offen sind der Umfang (nur `README.md` oder auch die Dateien in `docs/`) und die Dialogtexte von macOS, die in der README deutsch zitiert sind („Dennoch öffnen“ usw.); die englischen Wortlaute kennen wir nicht. Nach der Klärung unter „Feste Entscheidungen“ eintragen, die Arbeitsregel „Sprache“ ergänzen und den Punkt löschen.
 
 ## Quellen
 
