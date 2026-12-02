@@ -4,7 +4,7 @@
 
 ## Zweck und Kontext
 
-TheTap ist eine Menüleisten-App für macOS, die regelmäßig prüft, welche Homebrew-Pakete veraltet sind, darüber per Mitteilung informiert und auf Klick alle Upgrades im Terminal startet. Sie ist in erster Linie für den Eigengebrauch gedacht; andere laden die fertig gebaute App von GitHub herunter (Phase 7a), später auch über einen eigenen Homebrew-Tap (Phase 8).
+TheTap ist eine Menüleisten-App für macOS, die regelmäßig prüft, welche Homebrew-Pakete veraltet sind, darüber per Mitteilung informiert und auf Klick alle Upgrades im Terminal startet. Sie ist in erster Linie für den Eigengebrauch gedacht; andere laden die fertig gebaute App von GitHub herunter (Phase 7a), oder installieren sie über einen eigenen Homebrew-Tap (Phase 8).
 
 Vorbild ist [muunleit-projects/show_updates](https://github.com/muunleit-projects/show_updates): eine Go-App mit Fyne-Fenster, die beim Login `brew update` und `brew outdated` ausführt. TheTap baut die Idee in Swift neu und ersetzt das Fenster durch ein Icon in der Menüleiste, das selbstständig prüft.
 
@@ -16,7 +16,7 @@ Dieses Dokument ist die Arbeitsanweisung für die KI, die die App baut. Lies es 
 | `docs/STATUS.md`  | aktueller Stand, offene Probleme, nächster Schritt         | in jedem Chat                                        |
 | `docs/SPEC.md`    | technische Spezifikation und erprobtes Verhalten           | wenn Code, ein Skript oder `project.yml` sich ändert |
 | `docs/RELEASE.md` | Ablauf eines Releases, Homebrew-Tap                        | wenn ein Release oder der Tap dran ist               |
-| `README.md`       | Anleitung für Nutzer der App                               | wenn sich sichtbares Verhalten ändert                |
+| `README.md`       | Anleitung für Nutzer der App (englisch)                               | wenn sich sichtbares Verhalten ändert                |
 
 ## Arbeitsregeln für die KI
 
@@ -59,7 +59,7 @@ Diese Punkte sind mit dem Nutzer abgestimmt und werden nicht ohne Rücksprache g
 - **CLI:** Bleibt als Entwicklerwerkzeug zum Testen der Kernlogik. _Grund:_ Im Alltag nutzt der Nutzer nur die Menüleisten-App.
 - **Signierung:** Ad hoc (`CODE_SIGN_IDENTITY: "-"` in `project.yml`), lokal und in GitHub Actions. **Kein Apple Developer Program** (entschieden am 20.10.2026), also keine Developer-ID-Signatur und keine Notarisierung. Geprüft: Mitteilungen und Login-Start funktionieren damit, auch nach einem Neubau (22. und 26.10.2026); ein kostenloses „Personal Team“ ist nicht nötig. _Grund:_ Kostenlos; Mitteilungs-Erlaubnis und Login-Start hängen an der Bundle-ID. Folge: Wer die App herunterlädt, muss sie beim ersten Start in den Systemeinstellungen freigeben.
 - **Verteilung:** GitHub Releases: Ein Versions-Tag `vX.Y.Z` startet `.github/workflows/release.yml`; der Workflow baut eine Release-App für Apple Silicon und Intel und hängt sie als ZIP an den Release. _Grund:_ Kostenlos, ohne eigenen Server; gebaut wird auf einem sauberen GitHub-Runner, nicht auf dem Mac des Nutzers.
-- **Homebrew:** eigener Tap `muunleit-projects/homebrew-tap` mit dem Cask `thetap` (entschieden am 27.10.2026). Ab Phase 7b kommt die Alltagskopie in `/Applications` nur noch über brew; `scripts/install.sh` würde die von brew verwaltete Kopie überschreiben, ohne dass brew es merkt. Zum Entwickeln bleibt `scripts/run.sh`. _Grund:_ Das offizielle `homebrew/cask` nimmt keine nicht notarisierten Apps auf (siehe Phase 8); ein eigener Tap ist kostenlos, und Updates laufen über TheTap selbst („Alles aktualisieren“).
+- **Homebrew:** eigener Tap `muunleit-projects/homebrew-tap` mit dem Cask `thetap` (entschieden am 27.10.2026). Ab Phase 7b kommt die Alltagskopie in `/Applications` nur noch über brew; `scripts/install.sh` würde die von brew verwaltete Kopie überschreiben, ohne dass brew es merkt. Zum Entwickeln bleibt `scripts/run.sh`. _Grund:_ Das offizielle `homebrew/cask` nimmt keine nicht notarisierten Apps auf: Apps in offiziellen Casks müssen die Gatekeeper-Prüfung auf einem Mac mit Standardeinstellungen bestehen (Developer-ID-Signatur und Notarisierung), Casks ohne beides hat Homebrew mit Version 5.0.0 abgekündigt und bis September 2026 entfernt, und ein vom Autor selbst eingereichtes Paket braucht mindestens 225 Sterne, 90 Forks oder 90 Beobachter (geklärt am 27.10.2026 anhand der Homebrew-Dokumentation); ein eigener Tap ist kostenlos, und Updates laufen über TheTap selbst („Alles aktualisieren“). Fremde Taps lädt brew seit Version 6.0.0 nur nach ausdrücklichem Vertrauen; die README lässt Nutzer deshalb vor der Installation `brew trust --cask muunleit-projects/tap/thetap` ausführen (ob `brew install` mit vollem Namen allein genügt, ist ungeprüft, siehe `SPEC.md`). `--no-quarantine` gibt es nicht mehr; die Freigabe in „Datenschutz & Sicherheit“ ist also wie beim Download nötig.
 - **Versionsnummer:** Der Tag gibt die Version vor (`v0.2.0` → `0.2.0`); `MARKETING_VERSION` in `project.yml` wird vor dem Taggen auf dieselbe Nummer gesetzt. _Grund:_ `Info.plist` liest Version und Build-Nummer aus den Build-Einstellungen.
 - **Repo:** [muunleit-projects/TheTap](https://github.com/muunleit-projects/TheTap), Branch `main`, auf den Mac geklont nach `~/Programmieren/swift/TheTap`.
 - **CI:** GitHub Actions auf dem Runner `macos-26`: `swift test` und App-Build bei jedem Push auf `main` und bei Pull Requests, ohne `if:`-Bedingungen. _Grund:_ Zweite, unabhängige Prüfung neben den Testläufen des Nutzers.
@@ -139,34 +139,16 @@ Jede Phase endet mit einem lauffähigen Stand und Kriterien, die der Nutzer selb
 | 6 – Einstellungen, Login-Start, Feinschliff | Logdatei, Einstellungsfenster, `scripts/install.sh`, „Beim Anmelden starten“, App-Icon, Recheck-Traps im Upgrade-Skript, Woche Alltag | 24.11.2026 | `68763bb`      |
 | 7a – Build und Release über GitHub          | Version aus Build-Einstellungen, `release.yml`, Testrelease (gelöscht), README zum Download                                           | 27.10.2026 | `83a151f`      |
 | 7b – Update-Test über eigenen Homebrew-Tap  | Tap-Repo und Cask `thetap`, Schritt „Checksum“ in `release.yml`, `v1.0.0-beta.1` und `v1.0.0`, Update über „Alles aktualisieren“      | 02.12.2026 | `d96810c`      |
+| 8 – Homebrew-Tap veröffentlichen            | README-Abschnitt „Install with Homebrew“ (mit `brew trust`), Audit, Release-Ablauf bis in den Tap                                       | 02.12.2026 | `8807ab2`      |
 
 Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026, vor dem 24.11.2026 und vor dem 02.12.2026). Was der Update-Test ergeben hat, steht in `SPEC.md` unter „Erprobtes Verhalten“ und in der README unter „Updating“.
-
-### Phase 8 – Homebrew-Tap veröffentlichen
-
-Geklärt am 27.10.2026 anhand der Homebrew-Dokumentation: Ins offizielle Repository `homebrew/cask` kommt TheTap nicht. Apps in offiziellen Casks müssen die Gatekeeper-Prüfung auf einem Mac mit Standardeinstellungen bestehen, was Developer-ID-Signatur und Notarisierung voraussetzt; Casks ohne beides hat Homebrew mit Version 5.0.0 abgekündigt und bis September 2026 entfernt. Außerdem braucht ein vom Autor selbst eingereichtes Paket mindestens 225 Sterne, 90 Forks oder 90 Beobachter. Der Weg ist ein eigener Tap: ein öffentliches Repo `muunleit-projects/homebrew-tap` mit `Casks/thetap.rb`. Ablauf und Grundgerüst stehen in `RELEASE.md` unter „Homebrew-Tap“.
-
-Was für Nutzer des Taps gilt:
-
-- **Tap-Vertrauen (seit Homebrew 6.0.0):** Pakete aus fremden Taps lädt brew nur nach ausdrücklichem Vertrauen. Wer mit vollem Namen installiert (`brew install --cask muunleit-projects/tap/thetap`), vertraut damit genau diesem Cask; einen eigenen `brew trust`-Schritt braucht es dann nicht.
-- **Keine Abkürzung an Gatekeeper vorbei:** `--no-quarantine` gibt es nicht mehr. Die Freigabe in „Datenschutz & Sicherheit“ ist also auch bei Homebrew nötig, genau wie beim Download.
-
-Schritte (nach Phase 7b):
-
-1. README (englisch): Abschnitt „Install with Homebrew“ mit Befehl, Freigabe (Verweis auf den vorhandenen Abschnitt), Update über „Alles aktualisieren“ oder `brew upgrade --cask thetap` und Deinstallation mit `brew uninstall --cask thetap` (mit `--zap` samt Einstellungen und Log).
-2. Optional: den Cask bei jedem Release automatisch aktualisieren. Das braucht einen Token mit Schreibrecht auf das Tap-Repo als Secret im TheTap-Repo; bis dahin von Hand nach `RELEASE.md`.
-
-Abnahme:
-
-- [ ] `brew audit --cask --strict muunleit-projects/tap/thetap` meldet keine Fehler
-- [ ] Die README beschreibt Installation, Freigabe, Update und Deinstallation über Homebrew
-- [ ] Ein Release lässt sich mit den Schritten aus `RELEASE.md` bis in den Tap bringen
 
 ## Offene Punkte
 
 Diese Punkte sind noch nicht entschieden oder geklärt. Trage die Antwort unter „Feste Entscheidungen“ (oder in `SPEC.md` unter „Erprobtes Verhalten“) ein und lösche den Punkt.
 
 - [ ] **Quarantäne im Cask:** Ein `postflight`-Block im Cask könnte nach der Installation `xattr -dr com.apple.quarantine` ausführen. Dann entfiele die Freigabe, aber auch die Prüfung durch Gatekeeper, ohne dass der Nutzer davon etwas merkt. Stand: Phase 7b ist durch, der Cask hat keinen solchen Block; bei der Installation über brew waren die Freigabe-Dialoge nötig, beim Update nicht. Die Entscheidung steht an. Ob Homebrew das in fremden Taps weiter zulässt, ist nicht geprüft.
+- [ ] **Cask automatisch aktualisieren:** Bei jedem Release könnte ein Workflow den Cask im Tap von selbst anpassen. Das braucht einen Token mit Schreibrecht auf das Tap-Repo als Secret im TheTap-Repo; bis dahin geschieht es von Hand nach `RELEASE.md`. Noch nicht entschieden.
 
 ## Quellen
 
