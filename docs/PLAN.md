@@ -137,25 +137,9 @@ Jede Phase endet mit einem lauffähigen Stand und Kriterien, die der Nutzer selb
 | 5 – Automatik und Mitteilungen              | `NetworkMonitor`, `checkIfDue()`, Scheduler, stille Wiederholung, `Notifier` mit Aktion                                               | 22.10.2026 | `a8c0114`      |
 | 6 – Einstellungen, Login-Start, Feinschliff | Logdatei, Einstellungsfenster, `scripts/install.sh`, „Beim Anmelden starten“, App-Icon, Recheck-Traps im Upgrade-Skript, Woche Alltag | 24.11.2026 | `68763bb`      |
 | 7a – Build und Release über GitHub          | Version aus Build-Einstellungen, `release.yml`, Testrelease (gelöscht), README zum Download                                           | 27.10.2026 | `83a151f`      |
+| 7b – Update-Test über eigenen Homebrew-Tap  | Tap-Repo und Cask `thetap`, Schritt „Checksum“ in `release.yml`, `v1.0.0-beta.1` und `v1.0.0`, Update über „Alles aktualisieren“      | 02.12.2026 | `d96810c`      |
 
-Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026 und vor dem 24.11.2026).
-
-### Phase 7b – Update-Test über einen eigenen Homebrew-Tap
-
-Klärt, was beim Ersetzen einer installierten Version durch eine neuere passiert. Jeder Ad-hoc-Build hat eine andere Signatur; ob macOS Freigabe, Mitteilungs-Erlaubnis und Login-Start behält, zeigt nur ein echtes Update.
-
-Der Test läuft gleich über den eigenen Homebrew-Tap (entschieden am 27.10.2026, siehe „Feste Entscheidungen“). Homebrew markiert Downloads genauso als „aus dem Internet geladen“ wie der Browser, die Antwort gilt also auch für den Download der ZIP. Zusätzlich zeigt sich, ob TheTap sich über „Alles aktualisieren“ selbst aktualisieren kann.
-
-1. **Tap anlegen:** Repo `muunleit-projects/homebrew-tap` mit `Casks/thetap.rb`; in `release.yml` den Schritt „Checksum“ ergänzen. Anleitung und Grundgerüst in `RELEASE.md` unter „Homebrew-Tap“.
-2. **Erste Version:** `MARKETING_VERSION` auf `1.0.0` setzen, `v1.0.0-beta.1` veröffentlichen und den Cask darauf setzen (`RELEASE.md`). TheTap über „Beenden“ schließen und `/Applications/TheTap.app` in den Papierkorb legen, sonst bricht brew ab, weil dort schon eine App liegt. Dann `brew install --cask muunleit-projects/tap/thetap`, freigeben, Mitteilungen erlauben, „Beim Anmelden starten“ einschalten und einige Tage so benutzen. Ab hier kommt die Alltagskopie nur noch über brew, nicht mehr über `scripts/install.sh`.
-3. **Zweite Version:** `v1.0.0` veröffentlichen, den Cask aktualisieren und pushen. In TheTap „Jetzt prüfen“: `thetap` steht in der Liste. „Alles aktualisieren“ klicken. Erwartet: brew beendet TheTap, installiert die neue Version, und `thetap://recheck` am Ende des Skripts startet sie.
-4. **Beobachten und festhalten** (README unter „Aktualisieren“, dauerhafte Erkenntnisse in `SPEC.md`): Verlangt macOS die Freigabe in „Datenschutz & Sicherheit“ erneut? Bleiben Mitteilungs-Erlaubnis und „Beim Anmelden starten“ erhalten? Fragt macOS, ob Terminal TheTap steuern darf (das Beenden vor dem Upgrade läuft über ein Apple-Event)? Meldet TheTap nach der Installation über den Tap Fehler bei der Prüfung (Stichwort Tap-Vertrauen, siehe Phase 8)?
-
-Abnahme:
-
-- [ ] Die Installation über den Tap klappt; TheTap prüft danach ohne Fehler
-- [ ] Die neuere Version erscheint in der Paketliste und lässt sich über „Alles aktualisieren“ installieren; danach läuft genau eine TheTap, und `brew list --cask --versions thetap` zeigt die neue Version
-- [ ] Die README sagt, ob Freigabe, Mitteilungs-Erlaubnis und „Beim Anmelden starten“ nach einem Update erhalten bleiben oder neu eingeschaltet werden müssen
+Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026, vor dem 24.11.2026 und vor dem 02.12.2026). Was der Update-Test ergeben hat, steht in `SPEC.md` unter „Erprobtes Verhalten“ und in der README unter „Aktualisieren“.
 
 ### Phase 8 – Homebrew-Tap veröffentlichen
 
@@ -181,8 +165,8 @@ Abnahme:
 
 Diese Punkte sind noch nicht entschieden oder geklärt. Trage die Antwort unter „Feste Entscheidungen“ (oder in `SPEC.md` unter „Erprobtes Verhalten“) ein und lösche den Punkt.
 
-- [ ] **Quarantäne im Cask:** Ein `postflight`-Block im Cask könnte nach der Installation `xattr -dr com.apple.quarantine` ausführen. Dann entfiele die Freigabe, aber auch die Prüfung durch Gatekeeper, ohne dass der Nutzer davon etwas merkt. Vorschlag: zuerst ohne, Entscheidung nach Phase 7b. Ob Homebrew das in fremden Taps weiter zulässt, ist nicht geprüft.
-- [ ] **Updates mit Ad-hoc-Signierung:** Bleiben Freigabe, Mitteilungs-Erlaubnis und Login-Start nach einem Update erhalten? Beim Ersetzen der lokalen Kopie durch den Download (27.10.2026) blieben Mitteilungs-Erlaubnis und Anmeldeobjekt erhalten; offen ist, ob eine neuere Version die Freigabe erneut verlangt. Klärt Phase 7b.
+- [ ] **Quarantäne im Cask:** Ein `postflight`-Block im Cask könnte nach der Installation `xattr -dr com.apple.quarantine` ausführen. Dann entfiele die Freigabe, aber auch die Prüfung durch Gatekeeper, ohne dass der Nutzer davon etwas merkt. Stand: Phase 7b ist durch, der Cask hat keinen solchen Block; bei der Installation über brew waren die Freigabe-Dialoge nötig, beim Update nicht. Die Entscheidung steht an. Ob Homebrew das in fremden Taps weiter zulässt, ist nicht geprüft.
+- [ ] **README auf Englisch** (gewünscht am 02.12.2026): Offen sind der Umfang (nur `README.md` oder auch die Dateien in `docs/`) und die Dialogtexte von macOS, die in der README deutsch zitiert sind („Dennoch öffnen“ usw.); die englischen Wortlaute kennen wir nicht. Nach der Klärung unter „Feste Entscheidungen“ eintragen, die Arbeitsregel „Sprache“ ergänzen und den Punkt löschen.
 
 ## Quellen
 

@@ -1,33 +1,32 @@
 # TheTap – Status
 
-Stand: 24.11.2026
+Stand: 02.12.2026
 
 ## Aktuelle Phase
 
-Phase 7b, Schritt 2 erledigt (Installation über den Tap, `1.0.0-beta.1`); die Beta wird jetzt einige Tage im Alltag benutzt. Danach Schritt 3 (zweite Version). Phase 6 und Phase 7a sind abgenommen. Danach folgt Phase 8.
+Phase 7b ist abgenommen (02.12.2026). Als Nächstes die README ins Englische übersetzen und dabei die veralteten Stellen korrigieren, danach Phase 8 (Homebrew-Tap veröffentlichen). Phase 6 und Phase 7a sind ebenfalls abgenommen.
 
 ## Umgebung
 
-- Repo: https://github.com/muunleit-projects/TheTap (Branch `main`), lokal unter `~/Programmieren/swift/TheTap`. Letzter Code-Commit: `700adfc` („Bump version to 1.0.0“), CI grün. Tag `v1.0.0-beta.1` zeigt auf `700adfc`; der Release-Lauf war grün, einschließlich des Schritts „Checksum“.
-- Release: „TheTap 1.0.0-beta.1“ (Pre-release) mit `TheTap-1.0.0-beta.1.zip`; SHA-256 `1f4e154791e8d0840217bbf7516d6dce9f8936ad9d6f9a343cb2a32f628a4dd1`. `v0.1.0-test.1` ist verbraucht.
-- Tap-Repo: https://github.com/muunleit-projects/homebrew-tap (öffentlich), lokal unter `~/Programmieren/homebrew-tap`. `Casks/thetap.rb` mit Version `1.0.0-beta.1` (Commit `98c8205`). `brew audit --cask --strict` ergibt Exit-Code 0. Der Cask ist per `brew trust --cask muunleit-projects/tap/thetap` als vertrauenswürdig eingetragen.
+- Repo: https://github.com/muunleit-projects/TheTap (Branch `main`), lokal unter `~/Programmieren/swift/TheTap`. Letzter Commit: `d96810c` („Describe updating via Homebrew in README“); Letzter Code-Commit: `700adfc` („Bump version to 1.0.0“). CI-Lauf für `d96810c` noch nicht gemeldet.
+- Release: „TheTap 1.0.0“ (Latest) mit `TheTap-1.0.0.zip`, Tag `v1.0.0` auf `9b4e58e`; SHA-256 `14d538a28e7d007287b4d8163cdc093f9d0fd3b4453349af589ccda3fe1a8d6c`. Verbrauchte Tags: `v0.1.0-test.1`, `v1.0.0-beta.1`, `v1.0.0`.
+- Tap-Repo: https://github.com/muunleit-projects/homebrew-tap (öffentlich), lokal unter `~/Programmieren/homebrew-tap`. `Casks/thetap.rb` steht auf Version `1.0.0` (Commit „thetap 1.0.0“). `brew audit --cask --strict` ergibt Exit-Code 0. Der Cask ist per `brew trust --cask muunleit-projects/tap/thetap` als vertrauenswürdig eingetragen.
 - Mac: macOS 26, Xcode 27.1, Swift 6.4, xcodegen 2.46.0, Homebrew 7.0.9, git 2.54.0. brew liegt unter `/opt/homebrew/bin/brew`. VS Code mit der Swift-Erweiterung.
 - CI: Runner `macos-26` mit Xcode 26.6 und Swift 6.3.3.
-- Tests: 81 Tests in 7 Suites, lokal und in der CI grün.
-- Alltagskopie: `/Applications/TheTap.app`, installiert über brew (`thetap 1.0.0-beta.1`); „Beim Anmelden starten“ ist an. `scripts/install.sh` wird nicht mehr benutzt; zum Entwickeln gilt `scripts/run.sh`.
+- Tests: 81 Tests in 7 Suites, lokal und in der CI grün (Code seit dem letzten Lauf unverändert).
+- Alltagskopie: `/Applications/TheTap.app`, installiert über brew (`thetap 1.0.0`); „Beim Anmelden starten“ ist an. `scripts/install.sh` wird nicht mehr benutzt; zum Entwickeln gilt `scripts/run.sh`.
 - Claude kann Dateien aus dem GitHub-Repo nicht selbst lesen. Der Nutzer lädt sie hoch oder das ganze Repo als ZIP.
 
 ## Zuletzt erledigt
 
-- 24.11.2026, Phase 7b, Schritt 2: `MARKETING_VERSION` auf `1.0.0` (`700adfc`), `v1.0.0-beta.1` veröffentlicht, Cask angelegt, Audit sauber, TheTap über `brew install --cask muunleit-projects/tap/thetap` installiert. Beobachtet: Freigabe-Dialoge wie in der README; keine neue Abfrage der Mitteilungs-Erlaubnis; „Beim Anmelden starten“ blieb an; Menüleiste und „Jetzt prüfen“ ohne Fehler.
-- 24.11.2026, Phase 7b, Schritt 1: Name `thetap` frei, Schritt „Checksum“ in `release.yml` (`f9d9705`), Tap-Repo angelegt.
-- 24.11.2026, Phase 6 abgenommen (`1297ba4`).
+- 02.12.2026: Phase 7b abgenommen. `v1.0.0` veröffentlicht, Cask auf `1.0.0`, Update von `1.0.0-beta.1` über „Alles aktualisieren“ getestet; Ergebnis in `SPEC.md` (`fd4c805`) und README, Abschnitt „Aktualisieren“ (`d96810c`).
+- 24.11.2026: Phase 7b, Schritte 1 und 2 (Tap angelegt, Beta über brew installiert); Phase 6 abgenommen.
 
 ## Offene Probleme
 
-- `brew audit` und `brew load` verweigern Casks aus fremden Taps ohne `brew trust`. Ob `brew install` mit vollem Namen allein genügt (so steht es in `PLAN.md`, Phase 8), ist offen, weil der Trust schon vor der Installation gesetzt wurde. Für die README in Phase 8 klären.
-- Offen für Schritt 3: Erkennt `brew outdated --cask --greedy` den Wechsel von `1.0.0-beta.1` auf `1.0.0` als Update? Die App-Version ist in beiden `1.0.0`, nur die Build-Nummer unterscheidet sich.
-- Das Icon in Mitteilungen und unter Systemeinstellungen → Mitteilungen ist weiterhin das alte Platzhalter-Icon (auch nach dem Wechsel auf die brew-Kopie, 24.11.2026).
+- Ob `brew install` mit vollem Namen allein als Vertrauen für den Tap genügt (so steht es in `PLAN.md`, Phase 8), ist offen, weil der Trust schon vor der Installation gesetzt wurde. Für die README in Phase 8 klären.
+- Die README ist teilweise veraltet: Hinweis „Stand“ am Anfang, „Geplant: erster Release“ und die Einschränkung zum Platzhalter-Icon in Mitteilungen (das Icon funktioniert seit dem 02.12.2026 von selbst, Ursache unbekannt). Wird bei der Übersetzung korrigiert.
+- Ob die Freigabe in „Datenschutz & Sicherheit“ bei einem Update der **heruntergeladenen ZIP** auf eine neuere Version erneut nötig ist, ist nicht geprüft (über brew war sie es nicht).
 - Warnungen im Release-Build wurden nie ausgewertet. Bei Bedarf: `scripts/build.sh Release ONLY_ACTIVE_ARCH=YES 2>&1 | grep -i warning`.
 - Scroll-Grenze der Paketliste (ab 12 Zeilen) nicht bewusst geprüft. Beim nächsten Öffnen des Panels mit vielen Paketen darauf achten.
 - VS Code: Findet die Swift-Erweiterung `Packages/BrewCheck` von selbst (keine roten Fehler, Tests in der Seitenleiste)?
@@ -40,7 +39,8 @@ Phase 7b, Schritt 2 erledigt (Installation über den Tap, `1.0.0-beta.1`); die B
 
 ## Nächster Schritt
 
-1. Einige Tage die Beta über brew benutzen; Auffälligkeiten notieren.
-2. **Phase 7b, Schritt 3:** `v1.0.0` taggen (`MARKETING_VERSION` steht schon auf `1.0.0`, kein Bump nötig), SHA-256 aus „Checksum“ notieren, Cask im Tap auf `1.0.0` und neue Prüfsumme setzen, Audit, pushen. In TheTap „Jetzt prüfen“: steht `thetap` in der Liste? Dann „Alles aktualisieren“. Danach Schritt 4 (Beobachtungen in README und `SPEC.md`).
+1. **README ins Englische** übersetzen (Umfang und englische macOS-Dialogtexte klären, siehe `PLAN.md`, „Offene Punkte“) und dabei die veralteten Stellen korrigieren.
+2. GitHub-Feld „About“ eintragen (Text steht im Chat vom 02.12.2026), falls noch nicht geschehen.
+3. **Phase 8:** README um „Mit Homebrew installieren“ ergänzen, Audit, Release-Ablauf bis in den Tap prüfen.
 
-Im neuen Chat hochladen: `PLAN.md`, `STATUS.md`, `RELEASE.md` und `project.yml`.
+Im neuen Chat hochladen: `PLAN.md`, `STATUS.md`, `README.md` und `RELEASE.md`.
