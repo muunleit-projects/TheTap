@@ -13,6 +13,7 @@ struct SettingsView: View {
     @State private var systemAllowsNotifications = true
     @State private var loginStatus = SMAppService.mainApp.status
     @State private var loginError: String?
+    @State private var logMissing = false
 
     private let logger = Logger(
         subsystem: "io.github.muunleit-projects.thetap", category: "settings")
@@ -83,6 +84,11 @@ struct SettingsView: View {
                 Button("Log im Finder zeigen") {
                     revealLog()
                 }
+                if logMissing {
+                    Text("Noch kein Log vorhanden. Es entsteht beim ersten Fehler.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .formStyle(.grouped)
@@ -147,16 +153,20 @@ struct SettingsView: View {
     // MARK: Log
 
     /// Shows the log file in Finder; if it does not exist yet, opens its folder instead.
+    /// If neither exists (nothing has failed so far), the window shows a hint.
     private func revealLog() {
         let url = state.logFile.url
         let fileManager = FileManager.default
+        let folder = url.deletingLastPathComponent()
         if fileManager.fileExists(atPath: url.path) {
+            logMissing = false
             NSWorkspace.shared.activateFileViewerSelecting([url])
+        } else if fileManager.fileExists(atPath: folder.path) {
+            logMissing = false
+            NSWorkspace.shared.open(folder)
         } else {
-            let folder = url.deletingLastPathComponent()
-            if fileManager.fileExists(atPath: folder.path) {
-                NSWorkspace.shared.open(folder)
-            }
+            logMissing = true
+            logger.notice("Show log: no log file or folder yet")
         }
     }
 }
