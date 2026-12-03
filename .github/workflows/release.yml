@@ -3,6 +3,7 @@ name: Release
 # Runs when a version tag like v0.2.0 is pushed. Builds a universal
 # Release app, zips it and attaches the zip to a GitHub Release.
 # Tags with a hyphen (v0.2.0-test.1) become pre-releases.
+# Tags without a hyphen also update the Homebrew cask in the tap repo.
 on:
   push:
     tags: ["v*"]
@@ -68,3 +69,29 @@ jobs:
               args+=(--prerelease)
           fi
           gh release create "$GITHUB_REF_NAME" "TheTap-$VERSION.zip" "${args[@]}"
+
+      # Only for normal versions (no hyphen). Runs after the release exists,
+      # because the cask points to the zip on GitHub. If this step fails, the
+      # release stays; update the cask by hand as described in docs/RELEASE.md.
+      - name: Check out tap
+        if: ${{ !contains(github.ref_name, '-') }}
+        uses: actions/checkout@v5
+        with:
+          repository: muunleit-projects/homebrew-tap
+          ssh-key: ${{ secrets.TAP_DEPLOY_KEY }}
+          path: tap
+
+      - name: Update Homebrew cask
+        if: ${{ !contains(github.ref_name, '-') }}
+        run: |
+          SHA=$(shasum -a 256 "TheTap-$VERSION.zip" | cut -d ' ' -f 1)
+          bash scripts/update-cask.sh tap/Casks/thetap.rb "$VERSION" "$SHA"
+          cd tap
+          if git diff --quiet; then
+              echo "Cask already up to date."
+              exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -am "thetap $VERSION"
+          git push
