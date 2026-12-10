@@ -74,6 +74,7 @@ Die übrigen Bausteine:
 - **`BrewCheckError.userMessage`** (`BrewCheckError+Message.swift`): eine deutsche Zeile pro Fall, gemeinsam für CLI und App (Texte unter „Fehlerbehandlung und Logging“).
 - **`BrewCheckError.logDetails`** (`BrewCheckError+LogDetails.swift`): englischer Logtext mit Befehl, Exit-Code und den letzten 200 Zeilen Ausgabe.
 - **`UpgradeScript.content(brewPath:greedy:)`:** Text des `.command`-Skripts (siehe „Upgrade“). Der brew-Pfad steht in einfachen Anführungszeichen, ein `'` darin wird zu `'\''`.
+- **`UpgradeScript.upgradeOutcome(recheckURL:)`** (ebenfalls in `UpgradeScript.swift`, nicht in `Policies`): liest den Parameter `status` der Recheck-URL und liefert ein `UpgradeOutcome` (`.succeeded`, `.failed(exitCode:)`, `.unknown`). Gültig sind ganze Zahlen von 0 bis 255; alles andere gibt `.unknown`.
 
 **Reine Regeln (`Policies`).** Alles, was die App entscheidet, aber ohne Oberfläche berechenbar ist, liegt hier als reine Funktion ohne Seiteneffekte:
 
@@ -94,7 +95,7 @@ Die App zeigt ein Icon in der Menüleiste, das den Zustand auf einen Blick verr�
 
 ### Zustand (`AppState`)
 
-`AppState` ist `@Observable` und `@MainActor` und die einzige Quelle der Wahrheit für die Oberfläche. Der `AppDelegate` besitzt ihn; `TheTapApp` liest ihn über `@NSApplicationDelegateAdaptor`. Er hält die Phase, die letzte Paketliste, den Zeitpunkt der letzten erfolgreichen Prüfung, den letzten Fehlertext, die Zahl der Fehlversuche in Folge, den Netzwerkstatus und ob gerade ein Upgrade läuft.
+`AppState` ist `@Observable` und `@MainActor` und die einzige Quelle der Wahrheit für die Oberfläche. Der `AppDelegate` besitzt ihn; `TheTapApp` liest ihn über `@NSApplicationDelegateAdaptor`. Er hält die Phase, die letzte Paketliste, den Zeitpunkt der letzten erfolgreichen Prüfung, den letzten Fehlertext, die Zahl der Fehlversuche in Folge, den Netzwerkstatus, ob gerade ein Upgrade läuft, und den Exit-Code des letzten fehlgeschlagenen Upgrades (`lastUpgradeFailureCode`, sonst leer).
 
 | Phase              | Icon in der Menüleiste                           | Kopfzeile im Panel                                |
 | ------------------ | ------------------------------------------------ | ------------------------------------------------- |
@@ -109,9 +110,9 @@ Die Namen sind SF Symbols und auf dem Mac des Nutzers bestätigt, ebenso `pin`. 
 
 ### Panel (`MenuBarExtra`, Stil `.window`)
 
-1. Kopfzeile mit Phase und „Zuletzt geprüft: vor 12 Min.“ (`RelativeDateTimeFormatter`, deutsch, jede Minute neu berechnet).
+1. Kopfzeile mit Phase und „Zuletzt geprüft: vor 12 Min.“ (`RelativeDateTimeFormatter`, deutsch, jede Minute neu berechnet). Darunter, nur wenn das letzte Upgrade mit Exit-Code ≠ 0 endete, ein orangener Hinweis mit `exclamationmark.triangle`: „brew meldet beim Upgrade einen Fehler (Exit-Code 3). Details im Terminal-Fenster und im Log.“ (`AppState.upgradeFailureMessage`).
 2. Paketliste: erst Formulae, dann Casks; je Zeile Name und „installiert → neu“. Angepinnte Pakete grau mit Pin-Symbol. Ab 12 Zeilen scrollt die Liste, statt das Panel wachsen zu lassen.
-3. Knöpfe: „Alles aktualisieren“ in eigener Zeile (nur aktiv bei mindestens einem nicht angepinnten Paket; während eines Upgrades deaktiviert mit Text „Upgrade läuft im Terminal …“); „Jetzt prüfen“ (während einer Prüfung und während eines Upgrades deaktiviert), daneben „Log öffnen“ nur in der Phase „Fehler“; in eigener Zeile „Einstellungen …“ (`SettingsLink`) und „Beenden“.
+3. Knöpfe: „Alles aktualisieren“ in eigener Zeile (nur aktiv bei mindestens einem nicht angepinnten Paket; während eines Upgrades deaktiviert mit Text „Upgrade läuft im Terminal …“); „Jetzt prüfen“ (während einer Prüfung und während eines Upgrades deaktiviert), daneben „Log öffnen“ nur in der Phase „Fehler“ und solange der Hinweis auf ein fehlgeschlagenes Upgrade steht; in eigener Zeile „Einstellungen …“ (`SettingsLink`) und „Beenden“.
 
 ### Prüfplan (`Scheduler`)
 
@@ -142,7 +143,7 @@ Jede Entscheidung (geprüft oder übersprungen, mit Grund) wird mit `os.Logger`,
 - „Jetzt prüfen“ setzt den Zähler zurück und zeigt einen Fehler sofort. Der Recheck nach einem Upgrade zählt als automatische Prüfung, weil der Nutzer ihn nicht selbst auslöst.
 - Ein Fehlschlag ohne Netz ergibt „Offline“, nicht „Fehler“.
 
-**Recheck nach dem Upgrade** (`thetap://recheck`): beendet „Upgrade läuft“ und prüft ohne `brew update`. Läuft gerade eine Prüfung, wird der Recheck vorgemerkt (`recheckPending`) und direkt nach ihrem Ende ausgeführt, statt verloren zu gehen.
+**Recheck nach dem Upgrade** (`thetap://recheck`): beendet „Upgrade läuft“ und prüft ohne `brew update`. Läuft gerade eine Prüfung, wird der Recheck vorgemerkt (`recheckPending`) und direkt nach ihrem Ende ausgeführt, statt verloren zu gehen. Die URL kann `status` (Exit-Code von `brew upgrade`) tragen; `AppState.recheckAfterUpgrade(outcome:)` merkt sich einen Fehler (siehe „Upgrade“), die Prüfung läuft in jedem Fall.
 
 ### Mitteilungen (`Notifier`)
 
@@ -163,22 +164,35 @@ Jede Entscheidung (geprüft oder übersprungen, mit Grund) wird mit `os.Logger`,
 #!/bin/zsh
 eval "$('<BREW>' shellenv)"
 rechecked=0
+upgrade_status=""
 recheck() {
   if (( ! rechecked )); then
     rechecked=1
-    open -g "thetap://recheck"
+    if [[ -n "$upgrade_status" ]]; then
+      open -g "thetap://recheck?status=$upgrade_status"
+    else
+      open -g "thetap://recheck"
+    fi
   fi
 }
 trap recheck EXIT
 trap 'recheck; exit 130' INT
 '<BREW>' upgrade --greedy --no-ask
+upgrade_status=$?
 echo
-echo "Fertig. TheTap aktualisiert die Liste jetzt."
+if (( upgrade_status != 0 )); then
+  echo "brew meldet einen Fehler (Exit-Code $upgrade_status). TheTap zeigt das jetzt an."
+else
+  echo "Fertig. TheTap aktualisiert die Liste jetzt."
+fi
 recheck
 read -k 1 "?Zum Schließen eine beliebige Taste drücken …"
 ```
 
 - `thetap://recheck` löst eine Prüfung **ohne** `brew update` aus (die Daten sind frisch) und beendet den Zustand „Upgrade läuft“.
+- Der Exit-Code von `brew upgrade` wird sofort danach in `upgrade_status` gesichert, denn schon `echo` würde `$?` überschreiben. Bei 0 steht „Fertig.“ im Terminal, sonst „brew meldet einen Fehler (Exit-Code N) …“. Der Recheck hängt den Code als `?status=N` an die URL; nach einem Abbruch (Strg+C, Fenster schließen) gibt es keinen Code, die URL bleibt ohne `status`.
+- TheTap wertet `status` mit `UpgradeScript.upgradeOutcome(recheckURL:)` aus. Bei `.failed` zeigt das Panel den Hinweis und die Logdatei bekommt einen Eintrag (siehe „Fehlerbehandlung und Logging“); `.succeeded` und `.unknown` löschen den Hinweis, ebenso der Start des nächsten Upgrades. Der Hinweis ist keine Phase der Prüfung: Phase und Icon bleiben unberührt, die Prüfung läuft in jedem Fall.
+- Das Skript stammt immer von der **laufenden** App: Aktualisiert sich TheTap über „Alles aktualisieren“ selbst, schickt für dieses eine Upgrade noch die alte Version ihr Skript, bis 1.0.0 also ohne Status.
 - Der Recheck wird höchstens einmal pro Skriptlauf gesendet (Flag `rechecked`). Er kommt am normalen Ende vor dem Warten auf die Taste, damit sich die Liste aktualisiert, während der Nutzer die brew-Ausgabe liest.
 - Bricht der Nutzer ab, sendet ein Trap den Recheck: Der `INT`-Trap bei Strg+C (danach `exit 130`; der `EXIT`-Trap greift nur noch über das Flag), der `EXIT`-Trap beim Schließen des Terminal-Fensters. Beide werden vor `brew upgrade` gesetzt.
 - Das Skript wartet am Ende auf einen Tastendruck, weil Terminal das Fenster sonst sofort schließt und die brew-Ausgabe nicht lesbar wäre.
@@ -187,7 +201,7 @@ read -k 1 "?Zum Schließen eine beliebige Taste drücken …"
 ### URL-Schema und App-Delegate
 
 - `CFBundleURLTypes` mit dem Schema `thetap`, eingetragen über `project.yml`.
-- Empfang über `@NSApplicationDelegateAdaptor` und `application(_:open:)` im `AppDelegate`; das klappt auch in einer reinen `MenuBarExtra`-App ohne Fenster. Unbekannte URLs ignorieren und loggen (Kategorie `upgrade`).
+- Empfang über `@NSApplicationDelegateAdaptor` und `application(_:open:)` im `AppDelegate`; das klappt auch in einer reinen `MenuBarExtra`-App ohne Fenster. Unbekannte URLs ignorieren und loggen (Kategorie `upgrade`). Bei `recheck` loggt der `AppDelegate` auch das Ergebnis (`Recheck requested via URL (outcome: …)`).
 - Der `AppDelegate` hält `AppState`, `NetworkMonitor` und den Scheduler und ist zugleich `UNUserNotificationCenterDelegate`.
 - Zwei Kopien mit derselben Bundle-ID (Debug-Build in `build/`, installierte App in `/Applications` oder ein Download) dürfen nie gleichzeitig laufen, sonst landet `thetap://recheck` womöglich in der falschen. `scripts/run.sh` beendet jede laufende TheTap.
 
@@ -206,8 +220,8 @@ SwiftUI-`Settings`-Szene (`App/Views/SettingsView.swift`, `Form` mit `.formStyle
 Die App stürzt nie wegen brew ab und blockiert nie die Oberfläche; jeder Fehler wird geloggt und dem Nutzer kurz und verständlich angezeigt.
 
 - **Systemlog:** `os.Logger` mit der Bundle-ID als Subsystem und den Kategorien `check`, `scheduler`, `upgrade`, `notifications` und `settings`. Der Nutzer sieht es in der App „Konsole“ (nach dem Subsystem filtern) oder im Terminal (siehe „Handproben“).
-- **Logdatei:** `App/LogFile.swift` (`@MainActor`, `write(_:date:)`) schreibt Fehlerdetails nach `~/Library/Logs/TheTap/thetap.log`: Zeitstempel (ISO 8601, lokale Zeit), Kopfzeile `Check failed (N in a row, manual: …, shown: …)`, darunter `BrewCheckError.logDetails`, nach jedem Eintrag eine Leerzeile. Geloggt wird jeder gezählte Fehlschlag, auch ein stiller; ein Fehlschlag ohne Netz („Offline“) nicht. Fehler beim Starten des Upgrades stehen als `Upgrade could not be started` mit `Upgrade launch failed: …` in derselben Datei. Ab 1 MB (`maxBytes`) wird die Datei vor dem Schreiben in `thetap.log.1` umbenannt (eine ältere `.1` wird ersetzt). Nicht `/tmp` verwenden, das leert macOS. Schreibfehler landen nur im Systemlog (Kategorie `check`).
-- **„Log öffnen“:** Knopf im Panel, nur in der Phase „Fehler“; öffnet die Logdatei mit `NSWorkspace.shared.open` (in der App „Konsole“).
+- **Logdatei:** `App/LogFile.swift` (`@MainActor`, `write(_:date:)`) schreibt Fehlerdetails nach `~/Library/Logs/TheTap/thetap.log`: Zeitstempel (ISO 8601, lokale Zeit), Kopfzeile `Check failed (N in a row, manual: …, shown: …)`, darunter `BrewCheckError.logDetails`, nach jedem Eintrag eine Leerzeile. Geloggt wird jeder gezählte Fehlschlag, auch ein stiller; ein Fehlschlag ohne Netz („Offline“) nicht. Fehler beim Starten des Upgrades stehen als `Upgrade could not be started` mit `Upgrade launch failed: …` in derselben Datei. Ein Upgrade, das mit Exit-Code ≠ 0 endet, steht als `Upgrade failed` mit `` `brew upgrade` exited with code N `` ebenfalls dort. Ab 1 MB (`maxBytes`) wird die Datei vor dem Schreiben in `thetap.log.1` umbenannt (eine ältere `.1` wird ersetzt). Nicht `/tmp` verwenden, das leert macOS. Schreibfehler landen nur im Systemlog (Kategorie `check`).
+- **„Log öffnen“:** Knopf im Panel, nur in der Phase „Fehler“ und bei einem Hinweis auf ein fehlgeschlagenes Upgrade; öffnet die Logdatei mit `NSWorkspace.shared.open` (in der App „Konsole“).
 - **Meldungen in der Oberfläche:** eine Zeile auf Deutsch, die sagt, was zu tun ist (`BrewCheckError.userMessage`):
   - `brewNotFound` → „Homebrew nicht gefunden. Erwartet unter /opt/homebrew oder /usr/local.“
   - `timedOut` → „brew hat nicht rechtzeitig geantwortet. Neuer Versuch folgt.“
@@ -220,7 +234,7 @@ Die App stürzt nie wegen brew ab und blockiert nie die Oberfläche; jeder Fehle
 
 Die Bibliothek BrewCheck wird vollständig automatisch getestet, ohne dass dabei echtes brew läuft; die App wird anhand der Abnahmekriterien von Hand geprüft (keine UI-Tests). Testframework ist Swift Testing (`import Testing`), ausgeführt mit `swift test` im Package.
 
-Jede Komponente hat eine eigene Testdatei: `OutdatedParserTests` (Fixtures `real.json` als echte Ausgabe des Nutzers, `empty.json`, `formulae-only.json`, `casks-only.json`, `pinned.json`, `extra-fields.json`, `broken.json`, `blank.json` als leere Datei), `BrewLocatorTests` (injizierter `PATH`), `ProcessRunnerTests` (echte, harmlose Systembefehle: Exit-Codes, getrennte Ausgaben, mehrere MB, Timeout, Abbruch), `BrewCheckerTests` (mit `FakeRunner`: Argumente, Umgebung, Fehlerfälle), `PoliciesTests` (Tabellen inklusive angepinnter Pakete und neuer Versionen), `UpgradeScriptTests`, `ErrorMessageTests`, `LogDetailsTests` und `ModelsTests`. Neue Regeln bekommen ihre Tests in der passenden Datei. Code in `App/` (z. B. `LogFile`) liegt außerhalb des Packages und wird von Hand geprüft.
+Jede Komponente hat eine eigene Testdatei: `OutdatedParserTests` (Fixtures `real.json` als echte Ausgabe des Nutzers, `empty.json`, `formulae-only.json`, `casks-only.json`, `pinned.json`, `extra-fields.json`, `broken.json`, `blank.json` als leere Datei), `BrewLocatorTests` (injizierter `PATH`), `ProcessRunnerTests` (echte, harmlose Systembefehle: Exit-Codes, getrennte Ausgaben, mehrere MB, Timeout, Abbruch), `BrewCheckerTests` (mit `FakeRunner`: Argumente, Umgebung, Fehlerfälle), `PoliciesTests` (Tabellen inklusive angepinnter Pakete und neuer Versionen), `UpgradeScriptTests` (Skripttext und Auswertung der Recheck-URL), `ErrorMessageTests`, `LogDetailsTests` und `ModelsTests`. Neue Regeln bekommen ihre Tests in der passenden Datei. Code in `App/` (z. B. `LogFile`) liegt außerhalb des Packages und wird von Hand geprüft.
 
 - `real.json` enthält nur ein Cask (`losslesscut`) und keine Formulae; Formulae und angepinnte Pakete kommen aus selbst geschriebenen Fixtures.
 - Tests dürfen nie von der Umgebung der Maschine abhängen. Gegenprobe: `HOMEBREW_NO_AUTO_UPDATE=1 swift test` muss ebenfalls grün sein.
@@ -231,6 +245,8 @@ Jede Komponente hat eine eigene Testdatei: `OutdatedParserTests` (Fixtures `real
 Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse kommen hierher, nicht nach `STATUS.md`.
 
 - zsh-Trap bei Abbruch (24.11.2026): Beim Schließen des Terminal-Fensters läuft ein `trap … EXIT`, bei Strg+C nicht; dort braucht es zusätzlich `trap '…; exit 130' INT` (danach läuft der EXIT-Trap noch einmal, daher das Flag `rechecked`). Mit beiden Traps endete „Upgrade läuft“ in der Handprobe in beiden Fällen sofort mit dem Recheck.
+
+- Upgrade-Skript mit Status (10.12.2026): In der Sandbox mit zsh 5.9, gefälschtem `brew` und `open` geprüft: Exit-Code 0 ergibt „Fertig.“ und `thetap://recheck?status=0`; Code 3 ergibt die Fehlerzeile und `?status=3`; SIGINT während des Upgrades ergibt genau einen Recheck ohne `status`, das Skript endet mit 130. Auf dem Mac erschien die Fehlerzeile mit dem Exit-Code im Terminal wie erwartet.
 
 **brew**
 
@@ -252,6 +268,7 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 - `.command`-Dateien öffnen sich in der Terminal-App (nicht iTerm). Terminal schließt das Fenster, sobald die Shell sauber endet. Terminal zeigt zuerst die Zeile `<Pfad>/thetap-upgrade.command ; exit;`; so startet Terminal jede `.command`-Datei.
 - Mitteilungs-Erlaubnis beim ersten Start (22.10.2026, ad hoc signierter Debug-Build): macOS zeigt ein Banner „Mitteilungen von „TheTap““. Ein Klick darauf öffnet die Systemeinstellungen (Mitteilungen → TheTap), dort „Mitteilungen erlauben“ einschalten. Die Anfrage lief rund 43 Sekunden und endete mit „Notifications are not allowed for this application“; danach war ein Neustart der App nötig (Ursache ungeklärt, obwohl `notificationSettings()` bei jeder Mitteilung neu gelesen wird). Die Erlaubnis bleibt nach einem Neubau, nach `scripts/install.sh` und beim Wechsel auf die heruntergeladene Runner-Kopie erhalten. Die Aktion „Alles aktualisieren“ erscheint als Knopf in der Mitteilung in der Mitteilungszentrale.
 - Login-Start mit Ad-hoc-Signierung funktioniert für die Kopie in `/Applications`: Banner „Anmeldeobjekt hinzugefügt …“, Eintrag unter Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen; bei aktivem Login-Item loggt die App `Login item status: SMAppServiceStatus(rawValue: 1)` (= `.enabled`).
+- Zustellung von `thetap://` (10.12.2026): `open -g thetap://recheck…` aus dem Upgrade-Skript kam bei der Kopie in `/Applications` an, obwohl die Debug-App direkt aus `build/` gestartet worden war (Prozess-Pfad in `log show … --style ndjson` unter `processImagePath`). `open -a <Pfad>/TheTap.app "thetap://recheck?status=3"` stellt dagegen an genau diese App zu. Ein durchgehender Test Terminal → Debug-App klappt so nicht; ein Eingriff über `lsregister` wurde nicht versucht.
 - `NSWorkspace.shared.open` öffnet die Logdatei in der App „Konsole“. Die URL `x-apple.systempreferences:com.apple.Notifications-Settings.extension` öffnet unter macOS 26 die Seite „Mitteilungen“.
 - Freigabe einer heruntergeladenen Ad-hoc-App: Ablauf mit allen Dialogtexten in der README unter „First launch: approval in macOS“; `xattr -dr com.apple.quarantine /Applications/TheTap.app` ersetzt die Freigabe. Einstellung „Apps erlauben von“ beim Nutzer: „App Store & Bekannte Entwicklungsteams“.
 - `lsregister` liegt unter `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister`; der Dump zeigte vor dem Aufräumen vier Pfade für `TheTap.app` (`/Applications`, Papierkorb, `build/…/Debug`, `build/…/Release`).
@@ -271,4 +288,5 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 - Fehlschlag erzeugen: erst `which -a brew` (nur ein Treffer), dann `mv /opt/homebrew/bin/brew /opt/homebrew/bin/brew.off` → „Homebrew nicht gefunden …“. Zurück mit `mv /opt/homebrew/bin/brew.off /opt/homebrew/bin/brew`; danach muss `which brew` wieder `/opt/homebrew/bin/brew` zeigen.
 - Rotation: `head -c 1100000 /dev/zero | tr '\0' 'x' > ~/Library/Logs/TheTap/thetap.log`, dann einen Fehler auslösen und `ls -l ~/Library/Logs/TheTap/` ansehen.
 - Prüfplan schneller testen: App beenden, `defaults write io.github.muunleit-projects.thetap checkInterval -float 180` (3 Minuten); zurück mit `defaults delete io.github.muunleit-projects.thetap checkInterval`.
+- Fehlgeschlagenes Upgrade simulieren (10.12.2026): Attrappe `~/thetap-fake/brew` (zsh): `update` endet mit 0, `outdated` gibt ein JSON mit einem veralteten Test-Cask aus, `upgrade` endet mit 3 (mit einer Datei `succeed` daneben mit 0), alles andere geht per `exec` an `/opt/homebrew/bin/brew`. Die Debug-App direkt starten mit `PATH="$HOME/thetap-fake:$PATH" build/Build/Products/Debug/TheTap.app/Contents/MacOS/TheTap` (`BrewLocator` sucht zuerst im `PATH`; eine über `open` gestartete App sieht den Shell-`PATH` nicht). Die URL mit `open -a` an die Debug-App schicken (siehe oben). Danach `rm -rf ~/thetap-fake`.
 - Welche Kopie läuft: `pgrep -fl TheTap` zeigt den Pfad; `lipo -archs /Applications/TheTap.app/Contents/MacOS/TheTap` ergibt lokal gebaut `arm64`, heruntergeladen `x86_64 arm64`. Signatur: `codesign -dv /Applications/TheTap.app` mit `Signature=adhoc` und `TeamIdentifier=not set`.
