@@ -7,6 +7,12 @@ struct PanelView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
+            if let message = state.upgradeFailureMessage {
+                Label(message, systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if !state.packages.isEmpty {
                 PackageListView(packages: state.packages)
             }
@@ -23,7 +29,7 @@ struct PanelView: View {
                     Task { await state.checkNow(manual: true) }
                 }
                 .disabled(state.isChecking || state.upgradeRunning)
-                if state.phase == .failed {
+                if state.phase == .failed || state.upgradeFailureMessage != nil {
                     Button("Log öffnen") {
                         NSWorkspace.shared.open(state.logFile.url)
                     }

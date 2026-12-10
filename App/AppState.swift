@@ -25,6 +25,10 @@ final class AppState {
     private(set) var upgradeRunning = false
     private(set) var isOnline = true
 
+    /// Exit code of the last `brew upgrade` if it failed; nil otherwise.
+    /// Cleared when the next upgrade starts or ends without an error.
+    private(set) var lastUpgradeFailureCode: Int32?
+
     /// Sends the "new updates" notification after a successful check.
     let notifier = Notifier()
 
@@ -71,6 +75,12 @@ final class AppState {
 
     /// Whether "Alles aktualisieren" can be used right now.
     var canUpgrade: Bool { badgeCount > 0 && !upgradeRunning && !isChecking }
+
+    /// Hint for the panel when the last upgrade ended with an error.
+    var upgradeFailureMessage: String? {
+        guard let code = lastUpgradeFailureCode else { return nil }
+        return "brew meldet beim Upgrade einen Fehler (Exit-Code \(code)). Details im Terminal-Fenster und im Log."
+    }
 
     /// Header text of the panel.
     var statusText: String {
@@ -154,11 +164,13 @@ final class AppState {
     }
 
     /// Opens Terminal with the upgrade script and enters the "upgrade running" state.
-    /// Uses `--greedy` according to the setting.
+    /// Uses `--greedy` according to the setting. Clears the hint about an earlier
+    /// failed upgrade.
     func startUpgrade() {
         guard canUpgrade else { return }
         do {
             try UpgradeLauncher.start(greedy: includeGreedy)
+            lastUpgradeFailureCode = nil
             upgradeRunning = true
             scheduleUpgradeTimeout()
         } catch let error as BrewCheckError {
@@ -178,17 +190,35 @@ final class AppState {
     }
 
     /// Called when Terminal reports the upgrade is done (`thetap://recheck`).
-    /// Brew data is fresh then, so `brew update` is skipped. If a check is
-    /// running right now, the recheck is queued and runs right after it.
-    /// It counts as an automatic check: the user does not trigger it directly.
-    func recheckAfterUpgrade() async {
+    /// `outcome` is what brew reported: a failed upgrade is remembered for the
+    /// panel and written to the log file; a successful or unknown one clears
+    /// the hint. Brew data is fresh then, so `brew update` is skipped. If a
+    /// check is running right now, the recheck is queued and runs right after
+    /// it. It counts as an automatic check: the user does not trigger it directly.
+    func recheckAfterUpgrade(outcome: UpgradeOutcome = .unknown) async {
         finishUpgrade()
+        recordUpgradeOutcome(outcome)
         if isChecking {
             logger.notice("Recheck queued: a check is running")
             recheckPending = true
             return
         }
         await checkNow(runUpdate: false)
+    }
+
+    private func recordUpgradeOutcome(_ outcome: UpgradeOutcome) {
+        switch outcome {
+        case .failed(let exitCode):
+            lastUpgradeFailureCode = exitCode
+            logger.notice("Upgrade failed with exit code \(exitCode, privacy: .public)")
+            logFile.write("Upgrade failed\n`brew upgrade` exited with code \(exitCode)")
+        case .succeeded:
+            lastUpgradeFailureCode = nil
+            logger.notice("Upgrade finished successfully")
+        case .unknown:
+            lastUpgradeFailureCode = nil
+            logger.notice("Upgrade ended without a status (aborted?)")
+        }
     }
 
     private func performCheck(runUpdate: Bool, manual: Bool) async {

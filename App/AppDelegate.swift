@@ -1,4 +1,5 @@
 import AppKit
+import BrewCheck
 import UserNotifications
 import os
 
@@ -44,11 +45,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     /// Handles `thetap://recheck`, which the upgrade script opens when brew is done.
+    /// The optional `status` parameter carries the exit code of `brew upgrade`.
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
             if url.scheme == "thetap", url.host == "recheck" {
-                logger.notice("Recheck requested via URL")
-                Task { await state.recheckAfterUpgrade() }
+                let outcome = UpgradeScript.upgradeOutcome(recheckURL: url)
+                logger.notice("Recheck requested via URL (outcome: \(String(describing: outcome), privacy: .public))")
+                Task { await state.recheckAfterUpgrade(outcome: outcome) }
             } else {
                 logger.notice("Ignoring unknown URL: \(url.absoluteString, privacy: .public)")
             }
