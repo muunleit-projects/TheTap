@@ -8,8 +8,11 @@ on:
   push:
     tags: ["v*"]
 
+# id-token and attestations are needed for the provenance attestation.
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   release:
@@ -25,6 +28,9 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "BUNDLE_VERSION=${VERSION%%-*}" >> "$GITHUB_ENV"
+
+      - name: Check version
+        run: bash scripts/check-version.sh "$GITHUB_REF_NAME"
 
       - name: Run package tests
         working-directory: Packages/BrewCheck
@@ -59,6 +65,13 @@ jobs:
 
       - name: Checksum
         run: shasum -a 256 "TheTap-$VERSION.zip" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Signed statement that this zip was built by this workflow run.
+      # Check it with: gh attestation verify <zip> --repo muunleit-projects/TheTap
+      - name: Attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: TheTap-${{ env.VERSION }}.zip
 
       - name: Publish GitHub Release
         env:
