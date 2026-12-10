@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import BrewCheck
@@ -38,7 +39,7 @@ struct UpgradeScriptTests {
 
     @Test func recheckIsSentOnlyOnce() {
         let script = UpgradeScript.content(brewPath: brew, greedy: true)
-        #expect(script.components(separatedBy: "open -g").count == 2)
+        #expect(script.components(separatedBy: "open -g").count == 3)
         #expect(script.contains("if (( ! rechecked )); then"))
     }
 
@@ -57,5 +58,54 @@ struct UpgradeScriptTests {
     @Test func waitsForKeyAtTheEnd() {
         let script = UpgradeScript.content(brewPath: brew, greedy: true)
         #expect(script.hasSuffix("beliebige Taste drücken …\"\n"))
+    }
+
+    // MARK: Exit status
+
+    @Test func statusIsCapturedRightAfterUpgrade() throws {
+        let script = UpgradeScript.content(brewPath: brew, greedy: true)
+        let upgrade = try #require(script.range(of: "upgrade --greedy --no-ask\n"))
+        let status = try #require(script.range(of: "upgrade_status=$?"))
+        #expect(upgrade.upperBound == status.lowerBound)
+    }
+
+    @Test func recheckSendsStatusWhenKnown() {
+        let script = UpgradeScript.content(brewPath: brew, greedy: true)
+        #expect(script.contains("open -g \"thetap://recheck?status=$upgrade_status\""))
+    }
+
+    @Test func recheckWithoutStatusAfterAbort() {
+        let script = UpgradeScript.content(brewPath: brew, greedy: true)
+        #expect(script.contains("open -g \"thetap://recheck\"\n"))
+    }
+
+    @Test func failureReplacesDoneMessage() {
+        let script = UpgradeScript.content(brewPath: brew, greedy: true)
+        #expect(script.contains("if (( upgrade_status != 0 )); then"))
+        #expect(script.contains("brew meldet einen Fehler"))
+        #expect(script.contains("Fertig."))
+    }
+
+    // MARK: Reading the URL
+
+    @Test func readsSuccessStatus() throws {
+        let url = try #require(URL(string: "thetap://recheck?status=0"))
+        #expect(UpgradeScript.upgradeOutcome(recheckURL: url) == .succeeded)
+    }
+
+    @Test func readsFailedStatus() throws {
+        let url = try #require(URL(string: "thetap://recheck?status=3"))
+        #expect(UpgradeScript.upgradeOutcome(recheckURL: url) == .failed(exitCode: 3))
+    }
+
+    @Test func missingStatusIsUnknown() throws {
+        let url = try #require(URL(string: "thetap://recheck"))
+        #expect(UpgradeScript.upgradeOutcome(recheckURL: url) == .unknown)
+    }
+
+    @Test(arguments: ["abc", "", "256", "-1", "1.5"])
+    func invalidStatusIsUnknown(value: String) throws {
+        let url = try #require(URL(string: "thetap://recheck?status=\(value)"))
+        #expect(UpgradeScript.upgradeOutcome(recheckURL: url) == .unknown)
     }
 }
