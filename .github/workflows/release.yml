@@ -18,7 +18,7 @@ jobs:
     env:
       APP: build/Build/Products/Release/TheTap.app
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Read version from tag
         run: |
@@ -75,7 +75,7 @@ jobs:
       # release stays; update the cask by hand as described in docs/RELEASE.md.
       - name: Check out tap
         if: ${{ !contains(github.ref_name, '-') }}
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: muunleit-projects/homebrew-tap
           ssh-key: ${{ secrets.TAP_DEPLOY_KEY }}
