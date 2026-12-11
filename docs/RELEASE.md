@@ -4,98 +4,89 @@ Ablauf für jeden Release. Gehört zu `docs/PLAN.md`; dessen Arbeitsregeln gelte
 
 ## So funktioniert es
 
-`.github/workflows/release.yml` startet bei jedem Tag, der mit `v` beginnt (erprobt am 27.10.2026, erster Lauf grün). Der Workflow testet das Package, baut die App als Release für Apple Silicon und Intel, gibt Version, Architekturen und Signatur aus, packt die App mit `ditto` als `TheTap-<Version>.zip` und legt einen GitHub-Release an. Bei einem Tag ohne Bindestrich aktualisiert er danach auch den Cask im Tap (unten, „Cask aktualisieren“). Die Datei im Repo ist maßgeblich; ändere sie nur, wenn ein Lauf fehlschlägt oder ein Schritt dazukommt.
+`.github/workflows/release.yml` startet bei jedem Tag, der mit `v` beginnt. Der Workflow:
 
-- Tags mit Bindestrich (`v1.0.0-beta.1`) werden „Pre-release“. In die App kommt nur der Teil vor dem Bindestrich (`1.0.0`), weil macOS dort drei durch Punkte getrennte Zahlen erwartet. Die Build-Nummer (`CFBundleVersion`) ist die laufende Nummer des Workflows.
-- Solange Phase 6 nicht abgehakt ist, gibt es nur Vorabversionen; danach `v1.0.0`.
-- Ein Tag wird nie wiederverwendet. Bisher verbraucht: `v0.1.0-test.1` (Testrelease, gelöscht).
+1. prüft, dass die Version im Tag zu `MARKETING_VERSION` in `project.yml` passt (Schritt „Check version“; bricht sonst vor dem Build ab),
+2. testet das Package,
+3. baut die App als Release für Apple Silicon und Intel,
+4. gibt Version, Architekturen und Signatur aus,
+5. packt die App mit `ditto` als `TheTap-<Version>.zip`, berechnet die SHA-256-Prüfsumme und erstellt eine Herkunftsbescheinigung (Schritt „Attest“),
+6. legt den GitHub-Release an,
+7. aktualisiert bei einem Tag ohne Bindestrich den Cask im Tap (siehe „Cask aktualisieren“).
+
+Die Datei im Repo ist maßgeblich; ändere sie nur, wenn ein Lauf fehlschlägt oder ein Schritt dazukommt.
+
+- Tags mit Bindestrich (`v1.1.0-beta.1`) werden „Pre-release“. In die App kommt nur der Teil vor dem Bindestrich (`1.1.0`), weil macOS dort drei durch Punkte getrennte Zahlen erwartet. Die Build-Nummer (`CFBundleVersion`) ist die laufende Nummer des Workflows.
+- Ein Tag wird nie wiederverwendet. Die bisher verbrauchten Tags stehen in `STATUS.md`.
 - Die App ist ad hoc signiert und nicht notarisiert. Heruntergeladen blockiert macOS sie beim ersten Start; die Freigabe steht in der README unter „First launch: approval in macOS“.
 
 ## Ablauf
 
 1. Die gewünschte Phase ist abgehakt, die CI auf `main` ist grün.
-2. In `project.yml` `MARKETING_VERSION` auf die neue Nummer setzen, ohne Zusatz (z. B. `1.0.0` auch für `v1.0.0-beta.1`); `CURRENT_PROJECT_VERSION` bleibt `"1"`, im Release setzt der Workflow die Build-Nummer. `scripts/build.sh` ausführen, Commit `Bump version to 1.0.0`, pushen und die CI abwarten.
-3. Taggen und pushen, z. B. `git tag v1.0.0-beta.1` und `git push origin v1.0.0-beta.1`.
+2. In `project.yml` `MARKETING_VERSION` auf die neue Nummer setzen, ohne Zusatz (z. B. `1.1.0` auch für `v1.1.0-beta.1`); `CURRENT_PROJECT_VERSION` bleibt `"1"`, im Release setzt der Workflow die Build-Nummer. `scripts/build.sh` ausführen, Commit `Bump version to 1.1.0`, pushen und die CI abwarten.
+3. Taggen und pushen, z. B. `git tag v1.1.0-beta.1` und `git push origin v1.1.0-beta.1`.
 4. Auf GitHub oben „Actions“ → links „Release“ → oberster Lauf; er dauert einige Minuten.
    - Rot: den roten Schritt aufklappen und der KI die letzten etwa 40 Zeilen schicken.
-   - Grün: „Check build“ aufklappen. Erwartet: `Version:` mit der Nummer aus dem Tag (ohne Zusatz), `Architectures: x86_64 arm64`, `Identifier=io.github.muunleit-projects.thetap` und `Signature=adhoc`. Bei einem Tag ohne Bindestrich außerdem „Update Homebrew cask“ aufklappen: Erwartet ist `Cask updated: version <Version>`, danach der Push des Commits `thetap <Version>`. Bei einem Tag mit Bindestrich sind „Check out tap“ und „Update Homebrew cask“ übersprungen. Rot erst im Cask-Schritt: Das Release bleibt bestehen, der Cask wird von Hand angepasst (unten, „Von Hand“).
+   - Grün: Folgende Schritte prüfen:
+     - „Check version“: Die Nummer entspricht dem Tag ohne Zusatz.
+     - „Check build“: `Version:` mit der Nummer aus dem Tag, `Architectures: x86_64 arm64`, `Identifier=io.github.muunleit-projects.thetap` und `Signature=adhoc`.
+     - Bei einem Tag ohne Bindestrich außerdem „Update Homebrew cask“: `Cask updated: version <Version>`, danach der Push des Commits `thetap <Version>`. Bei einem Tag mit Bindestrich sind „Check out tap“ und „Update Homebrew cask“ übersprungen.
+     - Rot erst im Cask-Schritt: Das Release bleibt bestehen, der Cask wird von Hand angepasst (siehe „Von Hand“).
 5. Startseite des Repos → rechts „Releases“: „TheTap <Version>“ mit `TheTap-<Version>.zip`, bei einem Tag mit Bindestrich mit dem Etikett „Pre-release“. Den automatisch erzeugten Text kann der Nutzer über das Stift-Symbol ergänzen.
-6. **Download testen**, wenn sich am Build oder an der Signatur etwas geändert hat oder das Verhalten bei Updates noch offen ist: TheTap über „Beenden“ schließen, die ZIP herunterladen und im Finder doppelklicken, `TheTap.app` in „Programme“ ersetzen und starten, bei Bedarf freigeben. Prüfen: Icon in der Menüleiste, „Jetzt prüfen“, „Alles aktualisieren“. Notieren, ob die Freigabe nötig war und ob Mitteilungs-Erlaubnis und „Beim Anmelden starten“ erhalten blieben. Mit Tap läuft dieser Test über brew (unten).
-7. Cask: Bei einem Tag ohne Bindestrich hat der Workflow ihn schon aktualisiert; die Probe dazu steht unten unter „Cask aktualisieren“. Bei einem Tag mit Bindestrich bleibt der Cask bewusst unverändert.
+6. **Download testen**, wenn sich am Build oder an der Signatur etwas geändert hat oder das Verhalten bei Updates noch offen ist: TheTap über „Beenden“ schließen, die ZIP herunterladen und im Finder doppelklicken, `TheTap.app` in „Programme“ ersetzen und starten, bei Bedarf freigeben. Prüfen: Icon in der Menüleiste, „Jetzt prüfen“, „Alles aktualisieren“. Notieren, ob die Freigabe nötig war und ob Mitteilungs-Erlaubnis und „Beim Anmelden starten“ erhalten blieben. Mit dem Tap läuft dieser Test über brew (siehe „Cask aktualisieren“).
+7. Cask: Bei einem Tag ohne Bindestrich hat der Workflow ihn schon aktualisiert. Bei einem Tag mit Bindestrich bleibt der Cask bewusst unverändert.
+
+## Herkunft der ZIP prüfen
+
+Die Bescheinigung zur ZIP-Datei lässt sich mit der GitHub CLI `gh` prüfen:
+
+```sh
+gh attestation verify TheTap-<Version>.zip --repo muunleit-projects/TheTap
+```
+
+Das ersetzt die Notarisierung nicht. Der Befehl ist noch nicht erprobt; das Ergebnis steht in `STATUS.md`, sobald er gelaufen ist.
 
 ## Fehlgeschlagener Release
 
-Fehler beheben und committen. Einen schon angelegten Release auf GitHub öffnen und über das Papierkorb-Symbol löschen. Den Tag löschen mit `git push --delete origin <tag>` und danach `git tag -d <tag>`. Dann eine neue Nummer taggen (z. B. `v1.0.0-beta.2`). Wurde bei einem Tag ohne Bindestrich schon der Cask im Tap geändert, nimmst du den Commit `thetap <Version>` im Tap zurück (`git revert <Commit>`, pushen), sonst zeigt der Cask auf eine gelöschte ZIP.
+Fehler beheben und committen. Einen schon angelegten Release auf GitHub öffnen und über das Papierkorb-Symbol löschen. Den Tag löschen mit `git push --delete origin <tag>` und danach `git tag -d <tag>`. Dann eine neue Nummer taggen (z. B. `v1.1.0-beta.2`).
+
+Wurde bei einem Tag ohne Bindestrich schon der Cask im Tap geändert, nimmst du den Commit `thetap <Version>` im Tap zurück (`git revert <Commit>`, pushen). Sonst zeigt der Cask auf eine gelöschte ZIP.
 
 ## Homebrew-Tap
 
-Der Tap ist ein eigenes öffentliches Repo `muunleit-projects/homebrew-tap`, auf dem Mac z. B. unter `~/Programmieren/homebrew-tap`. Er enthält nur `Casks/thetap.rb` und eine kurze README. Ein **Tap** ist ein zusätzliches Paket-Verzeichnis für brew; ein **Cask** beschreibt, woher brew eine fertige Mac-App lädt und wohin es sie installiert. Nutzer installieren mit `brew install --cask muunleit-projects/tap/thetap`.
+Der Tap ist ein eigenes öffentliches Repo `muunleit-projects/homebrew-tap`, auf dem Mac unter `~/Programmieren/homebrew-tap`. Er enthält:
 
-**Einmalig anlegen** (Phase 7b, Schritt 1):
+- `Casks/thetap.rb`: der Cask, der beschreibt, woher brew die App lädt und wohin es sie installiert,
+- `README.md` und `LICENSE` (MIT),
+- die CI (`.github/workflows/ci.yml`) mit `brew style` und `brew audit --cask --strict` bei jedem Push und Pull Request,
+- `dependabot.yml` für die Actions.
 
-1. Prüfen, dass der Name im offiziellen Repo frei ist: `brew info --cask thetap` soll melden, dass es kein solches Cask gibt.
-2. In `.github/workflows/release.yml` nach dem Schritt „Zip app“ einfügen (Commit `Print checksum of release zip`):
+Ein **Tap** ist ein zusätzliches Paket-Verzeichnis für brew. Nutzer installieren mit `brew install --cask muunleit-projects/tap/thetap`.
 
-   ```yaml
-         - name: Checksum
-           run: shasum -a 256 "TheTap-$VERSION.zip" | tee -a "$GITHUB_STEP_SUMMARY"
-   ```
+Der Maßstab für den Cask ist `brew audit`. Lokal prüfst du ihn mit:
 
-   Die Prüfsumme erscheint im Log des Schritts und in der Zusammenfassung des Laufs, sodass sie nicht von Hand gerechnet werden muss.
-3. Auf GitHub ein neues öffentliches Repo `homebrew-tap` unter `muunleit-projects` anlegen (mit README) und auf den Mac klonen.
-4. `Casks/thetap.rb` mit dem Grundgerüst unten anlegen, sobald der erste Release mit Prüfsumme existiert; committen und pushen.
-5. `brew tap muunleit-projects/tap`, dann `brew audit --cask --strict muunleit-projects/tap/thetap`. Meldungen der KI schicken.
-
-**Grundgerüst** (noch nie gelaufen; Maßstab ist `brew audit`):
-
-```ruby
-cask "thetap" do
-  version "1.0.0-beta.1"
-  sha256 "SHA-256 aus dem Schritt Checksum des Release-Laufs"
-
-  url "https://github.com/muunleit-projects/TheTap/releases/download/v#{version}/TheTap-#{version}.zip"
-  name "TheTap"
-  desc "Menüleisten-App, die veraltete Homebrew-Pakete meldet"
-  homepage "https://github.com/muunleit-projects/TheTap"
-
-  livecheck do
-    url :url
-    strategy :github_latest
-  end
-
-  depends_on macos: :tahoe
-
-  app "TheTap.app"
-
-  uninstall quit: "io.github.muunleit-projects.thetap"
-
-  zap trash: [
-    "~/Library/Logs/TheTap",
-    "~/Library/Preferences/io.github.muunleit-projects.thetap.plist",
-  ]
-
-  caveats <<~EOS
-    TheTap ist ad hoc signiert und nicht notarisiert. macOS blockiert die App
-    beim ersten Start. Freigabe: Systemeinstellungen → Datenschutz & Sicherheit
-    → „Dennoch öffnen“.
-  EOS
-end
+```sh
+brew audit --cask --strict muunleit-projects/tap/thetap
 ```
 
-- `uninstall quit:` beendet TheTap vor einem Upgrade mit dem Apple-Event „Beenden“ (wie Cmd+Q). Läuft das Upgrade aus TheTap heraus, startet danach `open -g "thetap://recheck"` aus dem Upgrade-Skript die neue Version. Zu prüfen: ob macOS dabei fragt, ob Terminal TheTap steuern darf.
-- `zap` löscht bei `brew uninstall --zap --cask thetap` zusätzlich Einstellungen und Log.
-- `depends_on macos: :tahoe`: ob das Symbol so heißt und „mindestens macOS 26“ bedeutet, zeigt `brew audit`.
-- Bewusst kein `auto_updates true`: TheTap aktualisiert sich nicht selbst. So erscheint eine neue Version bei `brew outdated` auch ohne `--greedy`.
-- `livecheck` mit `:github_latest` ignoriert Vorabversionen; `brew livecheck --cask muunleit-projects/tap/thetap` zeigt die neueste normale Version.
+Die Angaben im Cask (Version, Prüfsumme, `uninstall quit:`, `zap`, `depends_on`) ändert der Workflow bzw. die Anleitung unten. Ändere sonst nur etwas, wenn `brew audit` oder ein Lauf es verlangt.
 
-**Cask aktualisieren** (entschieden und gebaut am 03.12.2026; die Entscheidung steht in `PLAN.md`)
+## Cask aktualisieren
 
-Bei einem Tag ohne Bindestrich (`v1.0.1`) erledigt das der Workflow. Nach „Publish GitHub Release“ checkt „Check out tap“ den Tap mit dem Deploy Key aus; „Update Homebrew cask“ ruft `scripts/update-cask.sh` mit Version und Prüfsumme auf, committet `thetap <Version>` als `github-actions[bot]` und pusht direkt auf `main`. Ist der Cask schon auf dem Stand, passiert nichts. Bei Tags mit Bindestrich laufen beide Schritte nicht.
+Bei einem Tag ohne Bindestrich (`v1.1.0`) erledigt das der Workflow. Nach „Publish GitHub Release“ checkt „Check out tap“ den Tap mit dem Deploy Key aus; „Update Homebrew cask“ ruft `scripts/update-cask.sh` mit Version und Prüfsumme auf, committet `thetap <Version>` als `github-actions[bot]` und pusht direkt auf `main`. Ist der Cask schon auf dem Stand, passiert nichts. Bei Tags mit Bindestrich laufen beide Schritte nicht.
 
-1. Nach dem Lauf im Tap-Repo auf GitHub nach dem Commit `thetap <Version>` sehen, oder lokal `git -C ~/Programmieren/homebrew-tap pull` und `git -C ~/Programmieren/homebrew-tap log -1`.
-2. Probe: `brew update`, dann `brew outdated --cask --greedy`; `thetap` erscheint mit der neuen Version. In TheTap zeigt „Jetzt prüfen“ dasselbe.
+Probe nach dem Lauf:
+
+1. Auf GitHub im Tap-Repo den Commit `thetap <Version>` suchen, oder lokal `git -C ~/Programmieren/homebrew-tap pull` und `git -C ~/Programmieren/homebrew-tap log -1`.
+2. `brew update`, dann `brew outdated --cask --greedy`; `thetap` erscheint mit der neuen Version. In TheTap zeigt „Jetzt prüfen“ dasselbe.
 3. Optional: `brew audit --cask --strict muunleit-projects/tap/thetap` (läuft nicht im Workflow).
 
 **Deploy Key:** Der Tap hat den Deploy Key „TheTap release workflow“ mit Schreibrecht (Tap-Repo → Settings → Deploy keys). Der private Teil liegt als Secret `TAP_DEPLOY_KEY` im TheTap-Repo (Settings → Secrets and variables → Actions). Deploy Keys laufen nicht ab. Ersetzen, z. B. nach Verlust oder Verdacht auf Missbrauch: neues Paar mit `ssh-keygen -t ed25519 -C "thetap-release" -f ~/thetap-deploy -N ""` erzeugen, den öffentlichen Teil (`~/thetap-deploy.pub`) als neuen Deploy Key mit Schreibrecht eintragen, den privaten Teil im Secret ersetzen, den alten Deploy Key löschen und die beiden Schlüsseldateien auf dem Mac löschen.
 
-**Von Hand** (Rückfall, wenn der Cask-Schritt fehlschlägt): Im Tap-Klon `git pull`; dann im Ordner `~/Programmieren/swift/TheTap` `scripts/update-cask.sh ~/Programmieren/homebrew-tap/Casks/thetap.rb <Version> <SHA-256>` ausführen (die SHA-256 steht im Schritt „Checksum“ des Laufs). Danach im Tap `brew audit --cask --strict muunleit-projects/tap/thetap`, Commit `thetap <Version>` und pushen.
+**Von Hand** (Rückfall, wenn der Cask-Schritt fehlschlägt): Im Tap-Klon `git pull`. Dann im Ordner `~/Programmieren/swift/TheTap` ausführen:
+
+```sh
+scripts/update-cask.sh ~/Programmieren/homebrew-tap/Casks/thetap.rb <Version> <SHA-256>
+```
+
+Die SHA-256 steht im Schritt „Checksum“ des Laufs. Danach im Tap `brew audit --cask --strict muunleit-projects/tap/thetap`, Commit `thetap <Version>` und pushen.
