@@ -58,6 +58,7 @@ Diese Punkte sind mit dem Nutzer abgestimmt und werden nicht ohne Rücksprache g
 - **Einzelnes Paket aktualisieren:** Kontextmenü „Nur dieses aktualisieren“ in der Paketliste (entschieden am 04.12.2026, gebaut in Phase 10). Läuft wie „Alles aktualisieren“ im Terminal. _Grund:_ Manchmal soll nur ein Paket sofort aktuell sein.
 - **Pakete ausblenden:** Keine eigene Liste „Nicht melden“ (entschieden am 04.12.2026). Wer ein Paket zurückhalten will, pinnt es in brew. _Grund:_ Nicht gewünscht.
 - **Englische Oberfläche:** String Catalog mit Deutsch (Ausgangssprache) und Englisch (entschieden am 04.12.2026, gebaut in Phase 11). Die Sprache folgt der Einstellung von macOS, ohne Umschalter in der App; `brewcheck-cli` bleibt deutsch. _Grund:_ Wer die App über den Tap installiert, spricht nicht unbedingt Deutsch; die CLI ist nur ein Entwicklerwerkzeug.
+- **Zustandslogik:** Die Regeln für Phasen, Fehlerzählung, Offline, Upgrade und vorgemerkten Recheck liegen als `CheckStateMachine` in BrewCheck; `AppState` führt nur aus, was dort entschieden wird (entschieden am 11.12.2026, gebaut in Phase 10). _Grund:_ So prüft `swift test` die Logik, die vorher nur von Hand geprüft wurde.
 - **Autostart:** `SMAppService.mainApp`, Schalter in den Einstellungen. _Grund:_ Offizieller Weg seit macOS 13.
 - **Sandbox:** App Sandbox ausgeschaltet. _Grund:_ Eine Sandbox-App darf `/opt/homebrew/bin/brew` nicht starten.
 - **CLI:** Bleibt als Entwicklerwerkzeug zum Testen der Kernlogik, mit deutschen Texten. _Grund:_ Im Alltag nutzt der Nutzer nur die Menüleisten-App.
@@ -161,7 +162,7 @@ Geplant am 04.12.2026 nach einer Durchsicht beider Repos. Reihenfolge: 10, 11. J
 
 Kleine offene Probleme aus `STATUS.md` und das Aktualisieren einzelner Pakete.
 
-1. **Optional: Zustandslogik testbar machen.** Phasenwechsel, Fehlerzählung, vorgemerkter Recheck und Offline liegen heute in `AppState` und werden nur von Hand geprüft. Als reiner Typ (z. B. `CheckStateMachine`) in BrewCheck gälten für sie dieselben Tests wie für `Policies`. Kommt vor Schritt 5, weil das Einzel-Upgrade diese Logik erweitert. Ob der Schritt kommt, entscheidet der Nutzer zu Beginn der Phase (siehe „Offene Punkte“).
+1. **Zustandslogik testbar machen.** Phasenwechsel, Fehlerzählung, vorgemerkter Recheck und Offline wandern aus `AppState` als reiner Typ `CheckStateMachine` nach BrewCheck und bekommen Tests wie `Policies`. Kommt vor Schritt 5, weil das Einzel-Upgrade diese Logik erweitert.
 2. **„Log öffnen“ ohne Datei:** dieselbe Logik wie „Log im Finder zeigen“ in den Einstellungen.
 3. **Sofort prüfen nach Umschalten von „Casks mit eigenem Updater“:** ohne `brew update`, wie der Recheck.
 4. **Version und eigenes Intervall in den Einstellungen:** unten „TheTap 1.1.0 (Build 12)“ aus `CFBundleShortVersionString` und `CFBundleVersion`; ein `checkInterval` außerhalb der Auswahl erscheint als Eintrag „Eigener Wert (… Min.)“ statt als leeres Feld.
@@ -204,7 +205,7 @@ Abnahmekriterien:
 
 Diese Punkte sind noch nicht entschieden oder geklärt. Trage die Antwort unter „Feste Entscheidungen“ (oder in `SPEC.md` unter „Erprobtes Verhalten“) ein und lösche den Punkt.
 
-- **Zustandslogik testbar machen (Phase 10, Schritt 1):** ja oder nein; entscheidet der Nutzer zu Beginn von Phase 10.
+Derzeit keine.
 
 ## Quellen
 
