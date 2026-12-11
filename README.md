@@ -27,12 +27,12 @@ The idea comes from [show_updates](https://github.com/muunleit-projects/show_upd
 
 TheTap has no Dock icon; it lives only in the menu bar.
 
-| Icon                | Meaning                                                              |
-| ------------------- | -------------------------------------------------------------------- |
-| Mug                 | Not checked yet, everything up to date, or offline                   |
-| Filled mug + number | Updates available; the number does not count pinned packages         |
-| Circular arrows     | Check in progress                                                    |
-| Warning triangle    | Error; the description is in the panel, the details are in the log   |
+| Icon                | Meaning                                                            |
+| ------------------- | ------------------------------------------------------------------ |
+| Mug                 | Not checked yet, everything up to date, or offline                 |
+| Filled mug + number | Updates available; the number does not count pinned packages       |
+| Circular arrows     | Check in progress                                                  |
+| Warning triangle    | Error; the description is in the panel, the details are in the log |
 
 ### Panel
 
@@ -40,16 +40,22 @@ A click on the icon opens the panel:
 
 - **Header** with the state (e.g. „3 Updates verfügbar“, _3 updates available_) and the time of the last check („Zuletzt geprüft: vor 12 Min.“, _Last checked: 12 min. ago_).
 - **List** of the outdated packages, formulae first, then casks, each as `installed → new`.
-- **Alles aktualisieren** (_Upgrade all_): starts the upgrade in Terminal. The button is active only if at least one package that is not pinned is outdated.
+- **Alles aktualisieren** (_Upgrade all_): starts the upgrade in Terminal. The button is active only if at least one package that is not pinned is outdated. While an upgrade runs, it is disabled and shows „Upgrade läuft im Terminal …“ (_Upgrade running in Terminal …_).
 - **Jetzt prüfen** (_Check now_): refreshes the Homebrew data immediately and checks. An error is shown right away.
-- **Log öffnen** (_Open log_): appears only when there is an error.
+- **Log öffnen** (_Open log_): appears when there is an error, and as long as the notice about a failed upgrade is shown.
 - **Einstellungen …** (_Settings …_) and **Beenden** (_Quit_).
+
+If the last upgrade ended with an error, an orange notice appears at the top of the panel: „brew meldet beim Upgrade einen Fehler (Exit-Code 3). Details im Terminal-Fenster und im Log.“ (_brew reports an error during the upgrade (exit code 3). Details in the Terminal window and in the log._). The number is the exit code of `brew upgrade`. The notice disappears when the next upgrade starts or ends without an error code. It does not change the state or the icon; the next check runs in any case.
 
 ### Upgrade
 
 „Alles aktualisieren“ writes a small script to the temporary folder and opens it in the Terminal app. The script runs `brew upgrade --greedy --no-ask` (`--greedy` only if „Casks mit eigenem Updater einbeziehen“, _include casks with their own updater_, is switched on). At the end it reports back to TheTap via `thetap://recheck`, the list is reloaded, and the window waits for a key press so you can read the output of brew in peace. If you abort the upgrade with Ctrl+C or close the Terminal window, the script reports back to TheTap as well, and the list is reloaded.
 
+If brew ends with an error, the script says so in Terminal: „brew meldet einen Fehler (Exit-Code N) …“ (_brew reports an error (exit code N) …_). TheTap then shows the notice described under [Panel](#panel) and writes an entry to the log file. An abort with Ctrl+C is not an error; in that case there is no exit code and no notice.
+
 While the upgrade is running, TheTap starts no check of its own, so that `brew update` and `brew upgrade` do not get in each other's way. If, for whatever reason, no message arrives from the script, the „Upgrade läuft“ (_upgrade running_) state ends by itself after two hours.
+
+**Notification action:** The notification from TheTap has a button „Alles aktualisieren“ (_Upgrade all_). It starts the same upgrade as the button in the panel, but only if that button is active at that moment. Otherwise nothing happens, and nothing is saved for later. This is intentional: an upgrade that starts by itself at some later time would be a surprise.
 
 ## Requirements
 
@@ -134,13 +140,13 @@ scripts/install.sh
 
 You open the window in the panel via „Einstellungen …“. All values are kept after a restart.
 
-| Setting (as shown in the app)         | Default        | Effect                                                                                                                                                                  |
-| ------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Setting (as shown in the app)         | Default        | Effect                                                                                                                                                                   |
+| ------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Beim Anmelden starten                 | off            | _Launch at login._ Adds TheTap to the macOS login items. If macOS is waiting for your approval, the button „Anmeldeobjekte öffnen“ (_Open login items_) takes you there. |
-| Prüfintervall                         | Alle 6 Stunden | _Check interval._ Every hour, every 3, 6 or 12 hours, or once a day. A change takes effect immediately, without a restart.                                              |
-| Casks mit eigenem Updater einbeziehen | on             | _Include casks with their own updater._ Corresponds to `brew --greedy` and applies to checking and upgrading, from the next call on.                                    |
-| Mitteilungen senden                   | on             | _Send notifications._ Switches TheTap's notifications off. If notifications are not allowed in macOS, the window shows a button that opens the System Settings.         |
-| Log im Finder zeigen                  | –              | _Show log in Finder._ Selects the log file in Finder.                                                                                                                   |
+| Prüfintervall                         | Alle 6 Stunden | _Check interval._ Every hour, every 3, 6 or 12 hours, or once a day. A change takes effect immediately, without a restart.                                               |
+| Casks mit eigenem Updater einbeziehen | on             | _Include casks with their own updater._ Corresponds to `brew --greedy` and applies to checking and upgrading, from the next call on.                                     |
+| Mitteilungen senden                   | on             | _Send notifications._ Switches TheTap's notifications off. If notifications are not allowed in macOS, the window shows a button that opens the System Settings.          |
+| Log im Finder zeigen                  | –              | _Show log in Finder._ Selects the log file in Finder.                                                                                                                    |
 
 You should switch on „Beim Anmelden starten“ only with the copy in `/Applications`. If there are several copies of the app, it is not certain which one macOS starts at login.
 
@@ -148,12 +154,12 @@ You should switch on „Beim Anmelden starten“ only with the copy in `/Applica
 
 ### Messages in the panel
 
-| Message                                                                  | Meaning                                                                                                                           |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| „Homebrew nicht gefunden. Erwartet unter /opt/homebrew oder /usr/local.“ | _Homebrew not found._ `brew` is not in any of the expected places.                                                                |
-| „brew hat nicht rechtzeitig geantwortet. Neuer Versuch folgt.“           | _brew did not answer in time; a new attempt follows._ Time limit exceeded (10 minutes for `brew update`, 2 minutes for `brew outdated`). |
+| Message                                                                  | Meaning                                                                                                                                              |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| „Homebrew nicht gefunden. Erwartet unter /opt/homebrew oder /usr/local.“ | _Homebrew not found._ `brew` is not in any of the expected places.                                                                                   |
+| „brew hat nicht rechtzeitig geantwortet. Neuer Versuch folgt.“           | _brew did not answer in time; a new attempt follows._ Time limit exceeded (10 minutes for `brew update`, 2 minutes for `brew outdated`).             |
 | „brew meldet einen Fehler. Details im Log.“                              | _brew reports an error; details in the log._ brew ended with an error, e.g. because you are running a brew command yourself or the network is flaky. |
-| „Unerwartete Antwort von brew. Details im Log.“                          | _Unexpected answer from brew; details in the log._ The output of `brew outdated` was not valid JSON.                              |
+| „Unerwartete Antwort von brew. Details im Log.“                          | _Unexpected answer from brew; details in the log._ The output of `brew outdated` was not valid JSON.                                                 |
 
 ### Log file
 
@@ -203,9 +209,9 @@ scripts/run.sh              # build debug, quit a running TheTap, start the new 
 
 > **Never two copies at once:** The debug build and the installed app have the same bundle ID. If both are running, `thetap://recheck` may end up in the wrong one. `scripts/run.sh` therefore quits every running TheTap. After developing, you start the installed copy again with `open /Applications/TheTap.app`.
 
-### Visual Studio Code
+### Zed
 
-The project is set up for VS Code with the official [Swift extension](https://marketplace.visualstudio.com/items?itemName=swiftlang.swift-vscode). These tasks are available via **Terminal → Run Task …**:
+The project is set up for the editor Zed, without its AI features. The tasks are in `.zed/tasks.json`. Start them in Zed via the command palette (`Cmd+Shift+P`) with „task: spawn“ and pick the task:
 
 | Task        | Command                                                       |
 | ----------- | ------------------------------------------------------------- |
@@ -239,11 +245,11 @@ cd Packages/BrewCheck
 swift run brewcheck-cli [--no-update] [--no-greedy] [--json]
 ```
 
-| Option        | Effect                                    |
-| ------------- | ----------------------------------------- |
-| `--no-update` | Skip `brew update` (quick test run)       |
+| Option        | Effect                                      |
+| ------------- | ------------------------------------------- |
+| `--no-update` | Skip `brew update` (quick test run)         |
 | `--no-greedy` | Do not include casks with their own updater |
-| `--json`      | Output as JSON instead of a table         |
+| `--json`      | Output as JSON instead of a table           |
 
 Exit code 0 for a successful check, 1 for an error, 2 for unknown options.
 
