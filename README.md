@@ -39,23 +39,24 @@ TheTap has no Dock icon; it lives only in the menu bar.
 A click on the icon opens the panel:
 
 - **Header** with the state (e.g. „3 Updates verfügbar“, _3 updates available_) and the time of the last check („Zuletzt geprüft: vor 12 Min.“, _Last checked: 12 min. ago_).
+- **Failed upgrade notice:** If the last upgrade ended with an exit code other than 0, an orange notice appears below the header, e.g. „brew meldet beim Upgrade einen Fehler (Exit-Code 3). Details im Terminal-Fenster und im Log.“ (_brew reports an error during the upgrade (exit code 3). Details in the Terminal window and in the log._). It is only a notice: the icon and the state of the check stay as they are.
 - **List** of the outdated packages, formulae first, then casks, each as `installed → new`.
-- **Alles aktualisieren** (_Upgrade all_): starts the upgrade in Terminal. The button is active only if at least one package that is not pinned is outdated. While an upgrade runs, it is disabled and shows „Upgrade läuft im Terminal …“ (_Upgrade running in Terminal …_).
-- **Jetzt prüfen** (_Check now_): refreshes the Homebrew data immediately and checks. An error is shown right away.
-- **Log öffnen** (_Open log_): appears when there is an error, and as long as the notice about a failed upgrade is shown.
+- **Alles aktualisieren** (_Upgrade all_): starts the upgrade in Terminal. The button is active only if at least one package that is not pinned is outdated. While an upgrade is running it is disabled and reads „Upgrade läuft im Terminal …“ (_Upgrade running in Terminal …_).
+- **Jetzt prüfen** (_Check now_): refreshes the Homebrew data immediately and checks. An error is shown right away. It is disabled during a check and during an upgrade.
+- **Log öffnen** (_Open log_): appears only when there is an error or while the notice about a failed upgrade is shown.
 - **Einstellungen …** (_Settings …_) and **Beenden** (_Quit_).
-
-If the last upgrade ended with an error, an orange notice appears at the top of the panel: „brew meldet beim Upgrade einen Fehler (Exit-Code 3). Details im Terminal-Fenster und im Log.“ (_brew reports an error during the upgrade (exit code 3). Details in the Terminal window and in the log._). The number is the exit code of `brew upgrade`. The notice disappears when the next upgrade starts or ends without an error code. It does not change the state or the icon; the next check runs in any case.
 
 ### Upgrade
 
 „Alles aktualisieren“ writes a small script to the temporary folder and opens it in the Terminal app. The script runs `brew upgrade --greedy --no-ask` (`--greedy` only if „Casks mit eigenem Updater einbeziehen“, _include casks with their own updater_, is switched on). At the end it reports back to TheTap via `thetap://recheck`, the list is reloaded, and the window waits for a key press so you can read the output of brew in peace. If you abort the upgrade with Ctrl+C or close the Terminal window, the script reports back to TheTap as well, and the list is reloaded.
 
-If brew ends with an error, the script says so in Terminal: „brew meldet einen Fehler (Exit-Code N) …“ (_brew reports an error (exit code N) …_). TheTap then shows the notice described under [Panel](#panel) and writes an entry to the log file. An abort with Ctrl+C is not an error; in that case there is no exit code and no notice.
+**If the upgrade fails:** The script remembers the exit code of `brew upgrade` and sends it along (`thetap://recheck?status=<code>`). With a code other than 0 the Terminal window says „brew meldet einen Fehler (Exit-Code N). TheTap zeigt das jetzt an.“ (_brew reports an error (exit code N). TheTap shows this now._) instead of „Fertig.“ (_Done._), the panel shows the orange notice described above, and `thetap.log` gets an entry „Upgrade failed“. The notice disappears after the next upgrade that succeeds or is aborted, and when you start the next upgrade. If you abort an upgrade, there is no exit code, so no notice appears.
+
+The script always comes from the running version of TheTap. If TheTap updates itself with „Alles aktualisieren“, that one upgrade still uses the script of the old version. A version that does not yet send the exit code will therefore not show this notice for that upgrade.
+
+**Notification action:** The notification for new updates has the same „Alles aktualisieren“ button. It only works if the button in the panel is active at that moment. If it is not (for example because an upgrade is already running, or only pinned packages are outdated), nothing happens, and nothing is queued for later: an upgrade that started by itself at some later time would be a surprise. Start it from the panel instead.
 
 While the upgrade is running, TheTap starts no check of its own, so that `brew update` and `brew upgrade` do not get in each other's way. If, for whatever reason, no message arrives from the script, the „Upgrade läuft“ (_upgrade running_) state ends by itself after two hours.
-
-**Notification action:** The notification from TheTap has a button „Alles aktualisieren“ (_Upgrade all_). It starts the same upgrade as the button in the panel, but only if that button is active at that moment. Otherwise nothing happens, and nothing is saved for later. This is intentional: an upgrade that starts by itself at some later time would be a surprise.
 
 ## Requirements
 
@@ -211,7 +212,7 @@ scripts/run.sh              # build debug, quit a running TheTap, start the new 
 
 ### Zed
 
-The project is set up for the editor Zed, without its AI features. The tasks are in `.zed/tasks.json`. Start them in Zed via the command palette (`Cmd+Shift+P`) with „task: spawn“ and pick the task:
+The project is set up for the [Zed](https://zed.dev/) editor. The tasks are defined in `.zed/tasks.json`; open the command palette and choose **task: spawn**, then pick one:
 
 | Task        | Command                                                       |
 | ----------- | ------------------------------------------------------------- |
@@ -220,7 +221,7 @@ The project is set up for the editor Zed, without its AI features. The tasks are
 | App bauen   | `scripts/build.sh`                                            |
 | App starten | `scripts/run.sh`                                              |
 
-(„App bauen“ = _build app_, „App starten“ = _start app_.)
+(„App bauen“ = _build app_, „App starten“ = _start app_.) The same commands work in any terminal, so no particular editor is required.
 
 ### Tests
 
@@ -271,7 +272,18 @@ The master image is in the repo as `design/AppIcon-1024.png` (1024 × 1024 pixel
 
 GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs the tests and builds the app on a macOS 26 runner on every push to `main` and on every pull request.
 
-A tag of the form `vX.Y.Z` starts [`release.yml`](.github/workflows/release.yml): the workflow tests the package, builds the app for Apple silicon and Intel, packs it as a ZIP and attaches it to a GitHub release. Tags with a hyphen (e.g. `v0.2.0-beta.1`) are published as „Pre-release“. The exact procedure is described in [`docs/RELEASE.md`](docs/RELEASE.md) (in German).
+A tag of the form `vX.Y.Z` starts [`release.yml`](.github/workflows/release.yml): the workflow first checks the version, then tests the package, builds the app for Apple silicon and Intel, packs it as a ZIP and attaches it to a GitHub release. Tags with a hyphen (e.g. `v0.2.0-beta.1`) are published as „Pre-release“. For tags without a hyphen the workflow also updates the cask in the [tap](https://github.com/muunleit-projects/homebrew-tap).
+
+- **Version check:** `scripts/check-version.sh <tag>` fails unless the tag, without the leading `v` and without anything after a hyphen, equals `MARKETING_VERSION` in `project.yml`. The release workflow runs it before the build, so a wrong tag stops the release early. You can also run it locally.
+- **Build provenance:** The workflow creates a signed attestation for the ZIP. It states that the ZIP was built by this workflow. You can check a downloaded file with the [GitHub CLI](https://cli.github.com/):
+
+  ```sh
+  gh attestation verify TheTap-1.0.1.zip --repo muunleit-projects/TheTap
+  ```
+
+  This does not replace notarization by Apple; it only shows where the file comes from.
+
+The exact procedure is described in [`docs/RELEASE.md`](docs/RELEASE.md) (in German).
 
 ## Structure
 
@@ -295,7 +307,7 @@ TheTap/
 │   ├── Sources/BrewCheckCLI/  # brewcheck-cli
 │   └── Tests/BrewCheckTests/  # tests including JSON samples
 ├── design/                 # master image of the app icon
-├── scripts/                # build.sh, run.sh, install.sh, make-icons.sh
+├── scripts/                # build.sh, run.sh, install.sh, make-icons.sh, check-version.sh, update-cask.sh
 ├── docs/                   # build plan, status, specification, release guide (in German)
 ├── project.yml             # XcodeGen description of the app project
 └── .github/workflows/      # CI and release
