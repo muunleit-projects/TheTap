@@ -20,5 +20,5 @@ DerivedData/
 *.dSYM
 *.dSYM.zip
 
-# Visual Studio Code
-.vscode/settings.json
+# Zed Editor
+.zed/settings.json
