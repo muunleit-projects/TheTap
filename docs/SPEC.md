@@ -251,6 +251,8 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 
 - Upgrade-Skript mit Status (10.12.2026): In der Sandbox mit zsh 5.9, gefälschtem `brew` und `open` geprüft: Exit-Code 0 ergibt „Fertig.“ und `thetap://recheck?status=0`; Code 3 ergibt die Fehlerzeile und `?status=3`; SIGINT während des Upgrades ergibt genau einen Recheck ohne `status`, das Skript endet mit 130. Auf dem Mac erschien die Fehlerzeile mit dem Exit-Code im Terminal wie erwartet.
 
+- Fremder Aufruf mit `status` (11.12.2026): `open -a /Applications/TheTap.app "thetap://recheck?status=3"` bei genau einer laufenden Kopie zeigt den orangenen Hinweis zum fehlgeschlagenen Upgrade noch nicht an und startet kein zweites TheTap. `open -g "thetap://recheck?status=3"` ohne `-a` ließ dagegen ein zweites TheTap starten, und der Hinweis erschien nicht; warum die URL nicht bei der laufenden Instanz ankam, ist ungeklärt.
+
 **brew**
 
 - `brew upgrade` kennt `--no-ask` (kurz `-y`) und `--greedy` (kurz `-g`).
