@@ -266,6 +266,10 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 - Keine Rückfrage von macOS, ob Terminal TheTap steuern darf; keine erneute Freigabe in „Datenschutz & Sicherheit“; keine neue Abfrage der Mitteilungs-Erlaubnis; Mitteilungen kamen weiter an; „Beim Anmelden starten“ und der Eintrag unter Anmeldeobjekte blieben erhalten. Die Warnung „signer changed“ hatte also in dieser Probe keine sichtbare Folge.
 - `brew audit --cask --strict` lief mit Exit-Code 0, nachdem der Cask per `brew trust --cask muunleit-projects/tap/thetap` vertraut war. Ob `brew install` mit vollem Namen allein als Vertrauen genügt, ist offen (der Trust war schon vor der Installation gesetzt).
 
+**Update 1.0.0 → 1.0.1 über Homebrew** (11.12.2026, ad hoc signiert)
+
+- Der Release-Workflow hat den Cask selbst aktualisiert (Commit `thetap 1.0.1` von `github-actions[bot]`, Prüfsumme gleich der SHA-256 der Release-ZIP). `brew outdated --cask --greedy` zeigte `thetap (1.0.0) != 1.0.1`, „Alles aktualisieren“ aktualisierte TheTap; danach lief genau eine Kopie, `brew list --cask --versions thetap` zeigte `1.0.1`. macOS fragte nichts und bemängelte nichts.
+
 **macOS**
 
 - `NWPathMonitor` meldet einen Wechsel oft mehrfach kurz nacheinander. Der `AppDelegate` loggt jede Meldung; `AppState.networkChanged` ignoriert eine Meldung ohne Statuswechsel.
@@ -294,4 +298,5 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 - Rotation: `head -c 1100000 /dev/zero | tr '\0' 'x' > ~/Library/Logs/TheTap/thetap.log`, dann einen Fehler auslösen und `ls -l ~/Library/Logs/TheTap/` ansehen.
 - Prüfplan schneller testen: App beenden, `defaults write io.github.muunleit-projects.thetap checkInterval -float 180` (3 Minuten); zurück mit `defaults delete io.github.muunleit-projects.thetap checkInterval`.
 - Fehlgeschlagenes Upgrade simulieren (10.12.2026): Attrappe `~/thetap-fake/brew` (zsh): `update` endet mit 0, `outdated` gibt ein JSON mit einem veralteten Test-Cask aus, `upgrade` endet mit 3 (mit einer Datei `succeed` daneben mit 0), alles andere geht per `exec` an `/opt/homebrew/bin/brew`. Die Debug-App direkt starten mit `PATH="$HOME/thetap-fake:$PATH" build/Build/Products/Debug/TheTap.app/Contents/MacOS/TheTap` (`BrewLocator` sucht zuerst im `PATH`; eine über `open` gestartete App sieht den Shell-`PATH` nicht). Die URL mit `open -a` an die Debug-App schicken (siehe oben). Danach `rm -rf ~/thetap-fake`.
+- Fehlgeschlagenes Upgrade durchgehend (11.12.2026): Attrappe wie oben, die installierte 1.0.1 direkt aus `/Applications/TheTap.app/Contents/MacOS/TheTap` mit dem `PATH` der Attrappe gestartet. „Alles aktualisieren“ zeigte im Terminal die Fehlerzeile mit Exit-Code 3, im Panel den orangenen Hinweis samt „Log öffnen“, `thetap.log` bekam „Upgrade failed“; mit der Datei `succeed` verschwand der Hinweis. Es lief durchgehend nur eine TheTap.
 - Welche Kopie läuft: `pgrep -fl TheTap` zeigt den Pfad; `lipo -archs /Applications/TheTap.app/Contents/MacOS/TheTap` ergibt lokal gebaut `arm64`, heruntergeladen `x86_64 arm64`. Signatur: `codesign -dv /Applications/TheTap.app` mit `Signature=adhoc` und `TeamIdentifier=not set`.

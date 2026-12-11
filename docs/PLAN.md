@@ -4,7 +4,7 @@
 
 ## Zweck und Kontext
 
-TheTap ist eine Menüleisten-App für macOS, die regelmäßig prüft, welche Homebrew-Pakete veraltet sind, darüber per Mitteilung informiert und auf Klick alle Upgrades im Terminal startet. Sie ist in erster Linie für den Eigengebrauch gedacht; andere laden die fertig gebaute App von GitHub herunter (Phase 7a), oder installieren sie über einen eigenen Homebrew-Tap (Phase 8). Seit Version 1.0.0 (Phasen 0 bis 8) läuft sie im Alltag; die Phasen 9 bis 11 sichern Tap und Release ab, schließen kleine Lücken, bringen das Aktualisieren einzelner Pakete und eine englische Oberfläche.
+TheTap ist eine Menüleisten-App für macOS, die regelmäßig prüft, welche Homebrew-Pakete veraltet sind, darüber per Mitteilung informiert und auf Klick alle Upgrades im Terminal startet. Sie ist in erster Linie für den Eigengebrauch gedacht; andere laden die fertig gebaute App von GitHub herunter (Phase 7a), oder installieren sie über einen eigenen Homebrew-Tap (Phase 8). Seit Version 1.0.0 (Phasen 0 bis 8) läuft sie im Alltag, seit Version 1.0.1 (Phase 9) sind Tap und Release abgesichert; die Phasen 10 und 11 schließen kleine Lücken, bringen das Aktualisieren einzelner Pakete und eine englische Oberfläche.
 
 Vorbild ist [muunleit-projects/show_updates](https://github.com/muunleit-projects/show_updates): eine Go-App mit Fyne-Fenster, die beim Login `brew update` und `brew outdated` ausführt. TheTap baut die Idee in Swift neu und ersetzt das Fenster durch ein Icon in der Menüleiste, das selbstständig prüft.
 
@@ -54,7 +54,7 @@ Diese Punkte sind mit dem Nutzer abgestimmt und werden nicht ohne Rücksprache g
 - **Standardwerte:** Prüfintervall alle 6 Stunden, „Casks mit eigenem Updater einbeziehen“ (`--greedy`) an (bestätigt am 24.11.2026). _Grund:_ Eine Woche Alltag (28.10. bis 08.11.2026) ohne Auffälligkeiten; beide Werte lassen sich in den Einstellungen ändern.
 - **Upgrade:** Alles auf einmal im Terminal: `brew upgrade --greedy --no-ask` über ein temporäres `.command`-Skript (ab Phase 10 auch für ein einzelnes Paket, siehe unten); es öffnet sich auf dem Mac des Nutzers in der Terminal-App. _Grund:_ Manche Casks fragen nach dem sudo-Passwort und brauchen ein echtes Terminal; kein AppleScript-Berechtigungsdialog.
 - **Mitteilungen:** `UserNotifications`, nur wenn neue veraltete Pakete dazukommen. _Grund:_ Nicht bei jeder Prüfung erneut stören.
-- **Mitteilungs-Aktion „Alles aktualisieren“:** wirkt nur, wenn der Knopf im Panel gerade aktiv ist; sonst passiert nichts, und es wird nichts vorgemerkt (entschieden am 04.12.2026). Die README erklärt das (Phase 9). _Grund:_ Ein Upgrade, das später von selbst startet, wäre überraschend.
+- **Mitteilungs-Aktion „Alles aktualisieren“:** wirkt nur, wenn der Knopf im Panel gerade aktiv ist; sonst passiert nichts, und es wird nichts vorgemerkt (entschieden am 04.12.2026). Die README erklärt das. _Grund:_ Ein Upgrade, das später von selbst startet, wäre überraschend.
 - **Einzelnes Paket aktualisieren:** Kontextmenü „Nur dieses aktualisieren“ in der Paketliste (entschieden am 04.12.2026, gebaut in Phase 10). Läuft wie „Alles aktualisieren“ im Terminal. _Grund:_ Manchmal soll nur ein Paket sofort aktuell sein.
 - **Pakete ausblenden:** Keine eigene Liste „Nicht melden“ (entschieden am 04.12.2026). Wer ein Paket zurückhalten will, pinnt es in brew. _Grund:_ Nicht gewünscht.
 - **Englische Oberfläche:** String Catalog mit Deutsch (Ausgangssprache) und Englisch (entschieden am 04.12.2026, gebaut in Phase 11). Die Sprache folgt der Einstellung von macOS, ohne Umschalter in der App; `brewcheck-cli` bleibt deutsch. _Grund:_ Wer die App über den Tap installiert, spricht nicht unbedingt Deutsch; die CLI ist nur ein Entwicklerwerkzeug.
@@ -66,6 +66,7 @@ Diese Punkte sind mit dem Nutzer abgestimmt und werden nicht ohne Rücksprache g
 - **Homebrew:** eigener Tap `muunleit-projects/homebrew-tap` mit dem Cask `thetap` (entschieden am 27.10.2026). Ab Phase 7b kommt die Alltagskopie in `/Applications` nur noch über brew; `scripts/install.sh` würde die von brew verwaltete Kopie überschreiben, ohne dass brew es merkt. Zum Entwickeln bleibt `scripts/run.sh`. _Grund:_ Das offizielle `homebrew/cask` nimmt keine nicht notarisierten Apps auf: Apps in offiziellen Casks müssen die Gatekeeper-Prüfung auf einem Mac mit Standardeinstellungen bestehen (Developer-ID-Signatur und Notarisierung), Casks ohne beides hat Homebrew mit Version 5.0.0 abgekündigt und bis September 2026 entfernt, und ein vom Autor selbst eingereichtes Paket braucht mindestens 225 Sterne, 90 Forks oder 90 Beobachter (geklärt am 27.10.2026 anhand der Homebrew-Dokumentation); ein eigener Tap ist kostenlos, und Updates laufen über TheTap selbst („Alles aktualisieren“). Fremde Taps lädt brew seit Version 6.0.0 nur nach ausdrücklichem Vertrauen; die README lässt Nutzer deshalb vor der Installation `brew trust --cask muunleit-projects/tap/thetap` ausführen (ob `brew install` mit vollem Namen allein genügt, ist ungeprüft, siehe `SPEC.md`). `--no-quarantine` gibt es nicht mehr; die Freigabe in „Datenschutz & Sicherheit“ ist also wie beim Download nötig.
 - **Quarantäne im Cask:** Der Cask bekommt keinen `postflight`-Block, der `xattr -dr com.apple.quarantine` ausführt (entschieden am 03.12.2026). Die Freigabe in „Datenschutz & Sicherheit“ bleibt Sache des Nutzers. _Grund:_ Der Nutzer soll wissen, was passiert, und gegebenenfalls selbst handeln; ein stilles Umgehen von Gatekeeper wäre das Gegenteil. Die README und der `caveats`-Text des Cask erklären die Freigabe.
 - **Cask automatisch aktualisieren:** Bei jedem Release mit einem Tag ohne Bindestrich (`v1.0.1`) passt ein Schritt am Ende von `release.yml` `Casks/thetap.rb` im Tap an (entschieden und gebaut am 03.12.2026). Tags mit Bindestrich (`v1.1.0-beta.1`) lassen den Cask unberührt. _Grund:_ Nutzer von brew sollen nur normale Versionen bekommen; `livecheck` mit `:github_latest` ignoriert Vorabversionen ohnehin. Der Schritt läuft nach „Publish GitHub Release“, weil der Cask auf die ZIP im Release zeigt, und pusht direkt auf `main` des Tap (kein Pull Request), mit einem Deploy Key (Schreibrecht nur auf `homebrew-tap`) im Secret `TAP_DEPLOY_KEY` des TheTap-Repos. `scripts/update-cask.sh` setzt `version` und `sha256` und prüft das Ergebnis. Ein `brew audit` läuft im Workflow nicht: Es ändern sich nur zwei Zeilen, und die Prüfsumme stammt aus demselben Lauf, der die ZIP gebaut hat. Schlägt der Schritt fehl, bleibt das Release bestehen, und der Cask wird von Hand nach `docs/RELEASE.md` angepasst.
+- **Herkunftsbescheinigung blockiert den Release:** Der Schritt „Attest“ in `release.yml` bricht den Release ab, wenn er scheitert (entschieden am 11.12.2026). Scheitert er an einem Serverfehler (so bei `v1.0.1`: Sigstore-Transparenzlog meldete HTTP 500), startet der Nutzer den Lauf auf GitHub neu, der Tag bleibt (siehe `RELEASE.md`). _Grund:_ Es soll keinen Release ohne Bescheinigung geben; ein Ausfall kostet nur einen Neustart.
 - **Versionsnummer:** Der Tag gibt die Version vor (`v0.2.0` → `0.2.0`); `MARKETING_VERSION` in `project.yml` wird vor dem Taggen auf dieselbe Nummer gesetzt. _Grund:_ `Info.plist` liest Version und Build-Nummer aus den Build-Einstellungen.
 - **Repo:** [muunleit-projects/TheTap](https://github.com/muunleit-projects/TheTap), Branch `main`, auf den Mac geklont nach `~/Programmieren/swift/TheTap`.
 - **CI:** GitHub Actions auf dem Runner `macos-26`: `swift test` und App-Build bei jedem Push auf `main` und bei Pull Requests, ohne `if:`-Bedingungen. _Grund:_ Zweite, unabhängige Prüfung neben den Testläufen des Nutzers.
@@ -148,35 +149,13 @@ Jede Phase endet mit einem lauffähigen Stand und Kriterien, die der Nutzer selb
 | 7a – Build und Release über GitHub          | Version aus Build-Einstellungen, `release.yml`, Testrelease (gelöscht), README zum Download                                           | 27.10.2026 | `83a151f`      |
 | 7b – Update-Test über eigenen Homebrew-Tap  | Tap-Repo und Cask `thetap`, Schritt „Checksum“ in `release.yml`, `v1.0.0-beta.1` und `v1.0.0`, Update über „Alles aktualisieren“      | 02.12.2026 | `d96810c`      |
 | 8 – Homebrew-Tap veröffentlichen            | README-Abschnitt „Install with Homebrew“ (mit `brew trust`), Audit, Release-Ablauf bis in den Tap                                       | 02.12.2026 | `8807ab2`      |
+| 9 – Pflege und Absicherung                  | Tap-README, Lizenz und CI, Actions auf SHAs, Dependabot, `check-version.sh` und Bescheinigung in `release.yml`, Ergebnis des Upgrades, Zed statt VS Code, Release `v1.0.1` über den Tap | 11.12.2026 | `1462d42`      |
 
-Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026, vor dem 24.11.2026 und vor dem 02.12.2026). Was der Update-Test ergeben hat, steht in `SPEC.md` unter „Erprobtes Verhalten“ und in der README unter „Updating“.
+Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026, vor dem 24.11.2026, vor dem 02.12.2026 und vor dem 11.12.2026). Was der Update-Test ergeben hat, steht in `SPEC.md` unter „Erprobtes Verhalten“ und in der README unter „Updating“.
 
 ### Geplante Phasen
 
-Geplant am 04.12.2026 nach einer Durchsicht beider Repos. Reihenfolge: 9, 10, 11. Jede Phase endet mit einem Release über den Tap.
-
-#### Phase 9 – Pflege und Absicherung (Release `v1.0.1`)
-
-Kein neues sichtbares Verhalten der App außer Schritt 5. Ziel: Tap vollständig, Lieferkette abgesichert, Cask-Automatik einmal echt erprobt.
-
-1. **Tap-README und Lizenz:** Die `README.md` des Tap besteht nur aus der Überschrift. Neu: Zweck, die drei Befehle (`brew tap`, `brew trust`, `brew install`), Hinweis auf die Freigabe in macOS, Deinstallation, Link zu TheTap; dazu `LICENSE` (MIT).
-2. **Tap-CI:** `.github/workflows/ci.yml` im Tap mit `brew style` und `brew audit --cask --strict` bei Push und Pull Request. So wird jeder automatische Cask-Commit nachträglich geprüft, ohne dass der Release-Workflow selbst `brew audit` braucht. Die genauen Befehle auf dem Runner erproben; Maßstab ist ein grüner Lauf.
-3. **Actions festnageln und Dependabot:** In beiden Repos jede Action auf einen Commit-SHA statt auf ein Versions-Tag setzen, mit der Version als Kommentar; dazu `.github/dependabot.yml` mit `package-ecosystem: github-actions`. _Grund:_ Der Release-Job hat Schreibrecht auf das Repo und den Deploy Key des Tap; ein verschobenes Tag einer Action könnte das ausnutzen.
-4. **Versions-Prüfung und Bescheinigung in `release.yml`:** Schritt „Check version“ vor dem Build bricht ab, wenn der Teil des Tags vor dem Bindestrich nicht `MARKETING_VERSION` in `project.yml` entspricht. Schritt „Attest“ nach „Zip app“ mit `actions/attest` (braucht `id-token: write` und `attestations: write`). Nutzer können die Herkunft der ZIP dann mit `gh attestation verify` prüfen; das ersetzt die Notarisierung nicht. Wie sich „Check version“ ohne verbrauchten Tag erproben lässt, klären wir in diesem Schritt.
-5. **Ergebnis des Upgrades:** Das Upgrade-Skript merkt sich den Exit-Code von `brew upgrade` und sendet ihn mit (`thetap://recheck?status=<Code>`). Bei Code ≠ 0 schreibt es „brew meldet einen Fehler …“ statt „Fertig.“, TheTap zeigt einen Hinweis im Panel und schreibt einen Logeintrag. Skripttext und Auswertung der URL liegen in BrewCheck (`UpgradeScript.swift`); Tests in `UpgradeScriptTests`.
-6. **Dokumente und Editor:** `RELEASE.md` bereinigen (veraltet: „Solange Phase 6 nicht abgehakt ist …“, die Liste der verbrauchten Tags, „Grundgerüst (noch nie gelaufen …)“, die offenen Fragen zu `uninstall quit:` und `depends_on macos: :tahoe`). Die README erklärt, wann die Mitteilungs-Aktion nichts tut. `SPEC.md` hält fest, dass jede App und Webseite `thetap://recheck` auslösen kann (Folge: höchstens ein `brew outdated` und das Ende von „Upgrade läuft“). Die vier Tasks als `.zed/tasks.json`, `.vscode/` löschen, README-Abschnitt „Visual Studio Code“ und `SPEC.md` auf Zed umstellen; ob Zed das Package `Packages/BrewCheck` von selbst erkennt, prüft der Nutzer.
-7. **Release `v1.0.1`** nach `RELEASE.md`. Dabei laufen „Check out tap“ und „Update Homebrew cask“ zum ersten Mal, danach die Tap-CI auf dem Commit `thetap 1.0.1`; dann Update über „Alles aktualisieren“.
-
-Abnahmekriterien:
-
-- [ ] Die Tap-Seite auf GitHub erklärt Installation, Freigabe und Deinstallation.
-- [ ] Die Tap-CI ist grün, auch auf dem automatischen Commit `thetap 1.0.1`.
-- [ ] Alle Actions in beiden Repos sind auf SHAs festgenagelt; Dependabot ist eingerichtet.
-- [ ] Ein Tag, dessen Nummer nicht zu `project.yml` passt, lässt den Release-Workflow vor dem Build abbrechen.
-- [ ] `gh attestation verify TheTap-1.0.1.zip --repo muunleit-projects/TheTap` meldet Erfolg.
-- [ ] Ein absichtlich fehlschlagendes Upgrade zeigt im Terminal und im Panel einen Fehler; ein erfolgreiches bleibt unverändert.
-- [ ] Die Tasks „Test“, „CLI“, „App bauen“ und „App starten“ laufen in Zed.
-- [ ] TheTap 1.0.1 kam über den Tap, ohne dass der Cask von Hand angepasst wurde.
+Geplant am 04.12.2026 nach einer Durchsicht beider Repos. Reihenfolge: 10, 11. Jede Phase endet mit einem Release über den Tap.
 
 #### Phase 10 – Feinschliff und Einzel-Upgrade (Release `v1.1.0`)
 
@@ -190,7 +169,7 @@ Kleine offene Probleme aus `STATUS.md` und das Aktualisieren einzelner Pakete.
    - Kontextmenü (Rechtsklick) auf einer Zeile der Paketliste: „Nur dieses aktualisieren“. Deaktiviert bei angepinnten Paketen, während einer Prüfung und während eines Upgrades.
    - Dasselbe `.command`-Skript mit `brew upgrade --formula <Name>` bzw. `brew upgrade --cask <Name>`; die Angabe trennt Formula und Cask mit gleichem Namen. Der Name steht wie der brew-Pfad in einfachen Anführungszeichen.
    - Ungeprüft: ob ein einzeln genannter Cask mit eigenem Updater zusätzlich `--greedy` braucht. Vor dem Bau mit `brew upgrade --help` und einer Handprobe klären.
-   - Danach wie bei „Alles aktualisieren“: Zustand „Upgrade läuft“, Recheck mit Exit-Code (Phase 9, Schritt 5).
+   - Danach wie bei „Alles aktualisieren“: Zustand „Upgrade läuft“, Recheck mit Exit-Code (seit 1.0.1).
    - `UpgradeScript.content` bekommt einen optionalen Paket-Parameter; Tests in `UpgradeScriptTests`.
 6. **Dokumente:** `SPEC.md` (Upgrade, Panel, Einstellungen) und README („Package list“, „Upgrade“, „Settings“).
 7. **Release `v1.1.0`.**

@@ -26,7 +26,7 @@ Ablauf für jeden Release. Gehört zu `docs/PLAN.md`; dessen Arbeitsregeln gelte
 
 ## Fehlgeschlagener Release
 
-Fehler beheben und committen. Einen schon angelegten Release auf GitHub öffnen und über das Papierkorb-Symbol löschen. Den Tag löschen mit `git push --delete origin <tag>` und danach `git tag -d <tag>`. Bricht schon „Check version“ ab, gibt es keinen Release; dann entfällt das Löschen auf GitHub, und nur der Tag muss weg. Dann eine neue Nummer taggen (z. B. `v1.0.0-beta.2`). Wurde bei einem Tag ohne Bindestrich schon der Cask im Tap geändert, nimmst du den Commit `thetap <Version>` im Tap zurück (`git revert <Commit>`, pushen), sonst zeigt der Cask auf eine gelöschte ZIP.
+Fehler beheben und committen. Scheitert der Lauf, bevor „Publish GitHub Release“ gelaufen ist (z. B. ein Serverfehler bei „Attest“, so bei `v1.0.1`), gibt es noch keinen Release, und der Cask ist unberührt; dann genügt auf GitHub „Re-run failed jobs“, der Tag bleibt. Sonst: Einen schon angelegten Release auf GitHub öffnen und über das Papierkorb-Symbol löschen. Den Tag löschen mit `git push --delete origin <tag>` und danach `git tag -d <tag>`. Bricht schon „Check version“ ab, gibt es keinen Release; dann entfällt das Löschen auf GitHub, und nur der Tag muss weg. Dann eine neue Nummer taggen (z. B. `v1.0.0-beta.2`). Wurde bei einem Tag ohne Bindestrich schon der Cask im Tap geändert, nimmst du den Commit `thetap <Version>` im Tap zurück (`git revert <Commit>`, pushen), sonst zeigt der Cask auf eine gelöschte ZIP.
 
 ## Homebrew-Tap
 
