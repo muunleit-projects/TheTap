@@ -3,31 +3,18 @@ import Foundation
 import Observation
 import os
 
-/// Where the app currently stands. Drives the menu bar icon and the panel header.
-enum CheckPhase: Equatable {
-    case notChecked
-    case checking
-    case upToDate
-    case updatesAvailable
-    case offline
-    case failed
-}
-
 /// Single source of truth for the user interface.
 @MainActor
 @Observable
 final class AppState {
-    private(set) var phase: CheckPhase = .notChecked
-    private(set) var packages: [OutdatedPackage] = []
-    private(set) var lastSuccess: Date?
-    private(set) var lastErrorMessage: String?
-    private(set) var consecutiveFailures = 0
-    private(set) var upgradeRunning = false
-    private(set) var isOnline = true
+    /// State and rules of checks and upgrades. This class only runs what the
+    /// machine decides.
+    private var machine = CheckStateMachine()
 
-    /// Exit code of the last `brew upgrade` if it failed; nil otherwise.
-    /// Cleared when the next upgrade starts or ends without an error.
-    private(set) var lastUpgradeFailureCode: Int32?
+    var phase: CheckPhase { machine.phase }
+    var packages: [OutdatedPackage] { machine.packages }
+    var lastSuccess: Date? { machine.lastSuccess }
+    var upgradeRunning: Bool { machine.upgradeRunning }
 
     /// Sends the "new updates" notification after a successful check.
     let notifier = Notifier()
@@ -43,7 +30,6 @@ final class AppState {
     private let logger = Logger(
         subsystem: "io.github.muunleit-projects.thetap", category: "scheduler")
     private var upgradeTimeout: Task<Void, Never>?
-    private var recheckPending = false
 
     /// If no recheck arrives (Terminal window closed early), the upgrade state ends after this.
     private static let upgradeTimeoutDuration: Duration = .seconds(2 * 60 * 60)
@@ -69,16 +55,16 @@ final class AppState {
     }
 
     /// Number shown next to the menu bar icon (pinned packages do not count).
-    var badgeCount: Int { Policies.badgeCount(packages) }
+    var badgeCount: Int { machine.badgeCount }
 
-    var isChecking: Bool { phase == .checking }
+    var isChecking: Bool { machine.isChecking }
 
     /// Whether "Alles aktualisieren" can be used right now.
-    var canUpgrade: Bool { badgeCount > 0 && !upgradeRunning && !isChecking }
+    var canUpgrade: Bool { machine.canUpgrade }
 
     /// Hint for the panel when the last upgrade ended with an error.
     var upgradeFailureMessage: String? {
-        guard let code = lastUpgradeFailureCode else { return nil }
+        guard let code = machine.lastUpgradeFailureCode else { return nil }
         return "brew meldet beim Upgrade einen Fehler (Exit-Code \(code)). Details im Terminal-Fenster und im Log."
     }
 
@@ -96,7 +82,7 @@ final class AppState {
         case .offline:
             return "Offline – Prüfung folgt, sobald das Netz da ist"
         case .failed:
-            return lastErrorMessage ?? "Prüfung fehlgeschlagen"
+            return machine.lastErrorMessage ?? "Prüfung fehlgeschlagen"
         }
     }
 
@@ -110,26 +96,20 @@ final class AppState {
     /// only if no check is running, no upgrade is running, the network is up and
     /// a check is due. Every decision is logged.
     func checkIfDue() async {
-        guard phase != .checking else {
-            logger.notice("Skipped: a check is already running")
-            return
-        }
-        guard !upgradeRunning else {
-            logger.notice("Skipped: an upgrade is running")
-            return
-        }
-        guard isOnline else {
-            logger.notice("Skipped: offline")
-            phase = .offline
-            return
-        }
         let interval = checkInterval
-        guard Policies.isCheckDue(lastSuccess: lastSuccess, interval: interval, now: Date()) else {
+        switch machine.automaticCheckDecision(interval: interval, now: Date()) {
+        case .start:
+            logger.notice("Starting check")
+            await checkNow()
+        case .alreadyChecking:
+            logger.notice("Skipped: a check is already running")
+        case .upgradeRunning:
+            logger.notice("Skipped: an upgrade is running")
+        case .offline:
+            logger.notice("Skipped: offline")
+        case .notDue:
             logger.notice("Skipped: not due yet (interval \(interval, privacy: .public) s)")
-            return
         }
-        logger.notice("Starting check")
-        await checkNow()
     }
 
     /// Runs `brew outdated`, preceded by `brew update` unless `runUpdate` is false.
@@ -139,8 +119,7 @@ final class AppState {
     /// automatic one shows it only after repeated failures.
     func checkNow(runUpdate: Bool = true, manual: Bool = false) async {
         await performCheck(runUpdate: runUpdate, manual: manual)
-        while recheckPending {
-            recheckPending = false
+        while machine.takePendingRecheck() {
             logger.notice("Running queued recheck")
             await performCheck(runUpdate: false, manual: false)
         }
@@ -148,18 +127,11 @@ final class AppState {
 
     /// Called by the network monitor whenever reachability changes.
     func networkChanged(isOnline online: Bool) {
-        guard online != isOnline else { return }
-        isOnline = online
-        if !online {
-            // A running check ends by itself and then lands in the offline phase.
-            if phase != .checking { phase = .offline }
-            return
-        }
-        guard phase == .offline else { return }
+        guard machine.networkChanged(isOnline: online) else { return }
         Task {
             await checkIfDue()
             // Nothing was due: go back to the phase of the last known result.
-            if isOnline, phase == .offline { restorePhase() }
+            machine.leaveOfflinePhase()
         }
     }
 
@@ -170,8 +142,7 @@ final class AppState {
         guard canUpgrade else { return }
         do {
             try UpgradeLauncher.start(greedy: includeGreedy)
-            lastUpgradeFailureCode = nil
-            upgradeRunning = true
+            machine.upgradeStarted()
             scheduleUpgradeTimeout()
         } catch let error as BrewCheckError {
             fail(with: error.userMessage, details: error.logDetails)
@@ -186,7 +157,7 @@ final class AppState {
     func finishUpgrade() {
         upgradeTimeout?.cancel()
         upgradeTimeout = nil
-        upgradeRunning = false
+        machine.upgradeFinished()
     }
 
     /// Called when Terminal reports the upgrade is done (`thetap://recheck`).
@@ -197,45 +168,32 @@ final class AppState {
     /// it. It counts as an automatic check: the user does not trigger it directly.
     func recheckAfterUpgrade(outcome: UpgradeOutcome = .unknown) async {
         finishUpgrade()
-        recordUpgradeOutcome(outcome)
-        if isChecking {
+        let runNow = machine.recheckRequested(outcome: outcome)
+        logUpgradeOutcome(outcome)
+        guard runNow else {
             logger.notice("Recheck queued: a check is running")
-            recheckPending = true
             return
         }
         await checkNow(runUpdate: false)
     }
 
-    private func recordUpgradeOutcome(_ outcome: UpgradeOutcome) {
+    private func logUpgradeOutcome(_ outcome: UpgradeOutcome) {
         switch outcome {
         case .failed(let exitCode):
-            lastUpgradeFailureCode = exitCode
             logger.notice("Upgrade failed with exit code \(exitCode, privacy: .public)")
             logFile.write("Upgrade failed\n`brew upgrade` exited with code \(exitCode)")
         case .succeeded:
-            lastUpgradeFailureCode = nil
             logger.notice("Upgrade finished successfully")
         case .unknown:
-            lastUpgradeFailureCode = nil
             logger.notice("Upgrade ended without a status (aborted?)")
         }
     }
 
     private func performCheck(runUpdate: Bool, manual: Bool) async {
-        guard phase != .checking else { return }
-        guard isOnline else {
-            phase = .offline
-            return
-        }
-        if manual { consecutiveFailures = 0 }
-        phase = .checking
-        lastErrorMessage = nil
+        guard machine.beginCheck(manual: manual) else { return }
         do {
             let result = try await checker.outdated(runUpdate: runUpdate, greedy: includeGreedy)
-            packages = result
-            lastSuccess = Date()
-            consecutiveFailures = 0
-            phase = Policies.badgeCount(result) > 0 ? .updatesAvailable : .upToDate
+            machine.checkSucceeded(result, at: Date())
             await notifier.handle(result)
         } catch let error as BrewCheckError {
             failCheck(with: error.userMessage, details: error.logDetails, manual: manual)
@@ -255,46 +213,22 @@ final class AppState {
         }
     }
 
-    /// A failed check while the network is gone is "offline", not an error.
-    /// Otherwise the failure is counted and written to the log file;
-    /// `Policies.showsFailure` decides whether the user sees it. A silent
-    /// failure keeps the last list and the previous phase.
+    /// Counted failures are logged and written to the log file. Without a
+    /// network the failure is not counted ("offline" is not an error).
     private func failCheck(with message: String, details: String, manual: Bool) {
-        guard isOnline else {
-            phase = .offline
-            return
-        }
-        consecutiveFailures += 1
-        let shown = Policies.showsFailure(consecutiveFailures: consecutiveFailures, manual: manual)
+        guard let failure = machine.checkFailed(message: message, manual: manual) else { return }
+        let count = failure.consecutiveFailures
+        let shown = failure.shown
         logger.notice(
-            "Check failed (\(self.consecutiveFailures, privacy: .public) in a row, manual: \(manual, privacy: .public), shown: \(shown, privacy: .public)): \(message, privacy: .public)"
+            "Check failed (\(count, privacy: .public) in a row, manual: \(manual, privacy: .public), shown: \(shown, privacy: .public)): \(message, privacy: .public)"
         )
         logFile.write(
-            "Check failed (\(consecutiveFailures) in a row, manual: \(manual), shown: \(shown))\n\(details)"
+            "Check failed (\(count) in a row, manual: \(manual), shown: \(shown))\n\(details)"
         )
-        if shown {
-            lastErrorMessage = message
-            phase = .failed
-        } else {
-            restorePhase()
-        }
     }
 
     private func fail(with message: String, details: String) {
-        consecutiveFailures += 1
-        lastErrorMessage = message
-        phase = .failed
+        machine.upgradeCouldNotStart(message: message)
         logFile.write("Upgrade could not be started\n\(details)")
-    }
-
-    /// Goes back to the phase that matches the last known result.
-    private func restorePhase() {
-        if badgeCount > 0 {
-            phase = .updatesAvailable
-        } else if lastSuccess != nil {
-            phase = .upToDate
-        } else {
-            phase = .notChecked
-        }
     }
 }

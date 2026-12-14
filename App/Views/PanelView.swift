@@ -1,3 +1,4 @@
+import BrewCheck
 import SwiftUI
 
 /// The panel that opens when the menu bar icon is clicked.

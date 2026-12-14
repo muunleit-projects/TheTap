@@ -1,3 +1,4 @@
+import BrewCheck
 import SwiftUI
 
 /// Icon (and number of updates) shown in the menu bar.

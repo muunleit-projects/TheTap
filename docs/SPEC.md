@@ -86,6 +86,8 @@ Die übrigen Bausteine:
 - `failuresBeforeError = 3` und `showsFailure(consecutiveFailures:manual:) -> Bool` – eine manuelle Prüfung zeigt einen Fehler sofort, eine automatische erst ab 3 Fehlschlägen in Folge. `consecutiveFailures` zählt den aktuellen Fehlschlag mit.
 - `notificationText(newPackages:badgeCount:) -> NotificationText` (Struktur mit `title` und `body`). Titel: „1 Homebrew-Update verfügbar“ bzw. „3 Homebrew-Updates verfügbar“ (Zahl aus `badgeCount`). Text: die Namen der neuen Pakete, bis drei als „git, node und wget“, mehr als „git, node, wget und 1 weiteres“ bzw. „… und 2 weitere“.
 
+**Zustandsautomat (`CheckStateMachine`).** Ein reiner Werttyp mit allem, was sich bei Prüfungen und Upgrades ändert: Phase (`CheckPhase`), Paketliste, letzter Erfolg, Fehlertext, Fehlerzähler, Netzstatus, „Upgrade läuft“, Exit-Code des fehlgeschlagenen Upgrades und vorgemerkter Recheck. Er führt selbst nichts aus: `AppState` meldet, was passiert ist, und handelt nach der Antwort (z. B. `automaticCheckDecision`, `beginCheck`, `checkFailed`, `recheckRequested`).
+
 ## CLI
 
 `brewcheck-cli` ruft `BrewChecker` auf und dient nur zum Testen. Aufruf im Ordner `Packages/BrewCheck`: `swift run brewcheck-cli [--no-update] [--no-greedy] [--json]`; die Optionen werden ohne Fremdbibliothek aus `CommandLine.arguments` gelesen. Ausgabe als Tabelle (Formulae, dann Casks, je Zeile `name  installiert → neu`, angepinnte mit „(angepinnt)“, ohne Pakete „Alles aktuell.“) oder mit `--json` als JSON. Fehler gehen auf stderr: `userMessage` plus Befehl, Exit-Code und die letzten 20 Zeilen. Exit-Code 0 bei erfolgreicher Prüfung, 1 bei Fehler, 2 bei falschen Optionen.
@@ -96,7 +98,7 @@ Die App zeigt ein Icon in der Menüleiste, das den Zustand auf einen Blick verr�
 
 ### Zustand (`AppState`)
 
-`AppState` ist `@Observable` und `@MainActor` und die einzige Quelle der Wahrheit für die Oberfläche. Der `AppDelegate` besitzt ihn; `TheTapApp` liest ihn über `@NSApplicationDelegateAdaptor`. Er hält die Phase, die letzte Paketliste, den Zeitpunkt der letzten erfolgreichen Prüfung, den letzten Fehlertext, die Zahl der Fehlversuche in Folge, den Netzwerkstatus, ob gerade ein Upgrade läuft, und den Exit-Code des letzten fehlgeschlagenen Upgrades (`lastUpgradeFailureCode`, sonst leer).
+`AppState` ist `@Observable` und `@MainActor` und die einzige Quelle der Wahrheit für die Oberfläche. Die Zustände und ihre Regeln liegen in der `CheckStateMachine` (siehe „Kernbibliothek BrewCheck“); `AppState` hält sie, startet brew, Mitteilungen und Terminal, schreibt das Log und liefert die deutschen Texte. Der `AppDelegate` besitzt ihn; `TheTapApp` liest ihn über `@NSApplicationDelegateAdaptor`. Er hält die Phase, die letzte Paketliste, den Zeitpunkt der letzten erfolgreichen Prüfung, den letzten Fehlertext, die Zahl der Fehlversuche in Folge, den Netzwerkstatus, ob gerade ein Upgrade läuft, und den Exit-Code des letzten fehlgeschlagenen Upgrades (`lastUpgradeFailureCode`, sonst leer).
 
 | Phase              | Icon in der Menüleiste                           | Kopfzeile im Panel                                |
 | ------------------ | ------------------------------------------------ | ------------------------------------------------- |
@@ -135,7 +137,7 @@ Jede Entscheidung (geprüft oder übersprungen, mit Grund) wird mit `os.Logger`,
 - **Start:** 10 Sekunden nach dem Start, weil das Netz direkt nach dem Login oft noch fehlt.
 - **Wecker:** `NSBackgroundActivityScheduler` mit `repeats = true`, Takt = Prüfintervall durch 3, höchstens 15 Minuten (ab 1 Stunde Prüfintervall gilt also immer die Grenze). Er prüft nicht selbst, sondern ruft nur `checkIfDue()`. Das System legt den Lauf in einen günstigen Moment und darf ihn etwas verschieben. Grund für den kurzen Takt: Liefe der Wecker im Prüfintervall und käme kurz davor eine manuelle Prüfung, folgte die nächste Prüfung erst nach fast dem doppelten Intervall. `Scheduler.restartActivity()` legt den Wecker neu an.
 - **Aufwachen:** `NSWorkspace.didWakeNotification` (sie kommt über `NSWorkspace.shared.notificationCenter`, nicht über das normale Notification Center), danach 60 Sekunden warten und `checkIfDue()`.
-- **Netz wieder da** (`NetworkMonitor`, `NWPathMonitor`): `AppState.networkChanged(isOnline:)` ruft `checkIfDue()`; ist nichts fällig, zurück zur vorigen Phase (`restorePhase()`).
+- **Netz wieder da** (`NetworkMonitor`, `NWPathMonitor`): `AppState.networkChanged(isOnline:)` ruft `checkIfDue()`; ist nichts fällig, zurück zur vorigen Phase (`CheckStateMachine.leaveOfflinePhase()`).
 
 **Fehlschläge:**
 
@@ -144,7 +146,7 @@ Jede Entscheidung (geprüft oder übersprungen, mit Grund) wird mit `os.Logger`,
 - „Jetzt prüfen“ setzt den Zähler zurück und zeigt einen Fehler sofort. Der Recheck nach einem Upgrade zählt als automatische Prüfung, weil der Nutzer ihn nicht selbst auslöst.
 - Ein Fehlschlag ohne Netz ergibt „Offline“, nicht „Fehler“.
 
-**Recheck nach dem Upgrade** (`thetap://recheck`): beendet „Upgrade läuft“ und prüft ohne `brew update`. Läuft gerade eine Prüfung, wird der Recheck vorgemerkt (`recheckPending`) und direkt nach ihrem Ende ausgeführt, statt verloren zu gehen. Die URL kann `status` (Exit-Code von `brew upgrade`) tragen; `AppState.recheckAfterUpgrade(outcome:)` merkt sich einen Fehler (siehe „Upgrade“), die Prüfung läuft in jedem Fall.
+**Recheck nach dem Upgrade** (`thetap://recheck`): beendet „Upgrade läuft“ und prüft ohne `brew update`. Läuft gerade eine Prüfung, wird der Recheck vorgemerkt (`CheckStateMachine.recheckPending`) und direkt nach ihrem Ende ausgeführt, statt verloren zu gehen. Die URL kann `status` (Exit-Code von `brew upgrade`) tragen; `AppState.recheckAfterUpgrade(outcome:)` merkt sich einen Fehler (siehe „Upgrade“), die Prüfung läuft in jedem Fall.
 
 ### Mitteilungen (`Notifier`)
 
@@ -237,7 +239,7 @@ Die App stürzt nie wegen brew ab und blockiert nie die Oberfläche; jeder Fehle
 
 Die Bibliothek BrewCheck wird vollständig automatisch getestet, ohne dass dabei echtes brew läuft; die App wird anhand der Abnahmekriterien von Hand geprüft (keine UI-Tests). Testframework ist Swift Testing (`import Testing`), ausgeführt mit `swift test` im Package.
 
-Jede Komponente hat eine eigene Testdatei: `OutdatedParserTests` (Fixtures `real.json` als echte Ausgabe des Nutzers, `empty.json`, `formulae-only.json`, `casks-only.json`, `pinned.json`, `extra-fields.json`, `broken.json`, `blank.json` als leere Datei), `BrewLocatorTests` (injizierter `PATH`), `ProcessRunnerTests` (echte, harmlose Systembefehle: Exit-Codes, getrennte Ausgaben, mehrere MB, Timeout, Abbruch), `BrewCheckerTests` (mit `FakeRunner`: Argumente, Umgebung, Fehlerfälle), `PoliciesTests` (Tabellen inklusive angepinnter Pakete und neuer Versionen), `UpgradeScriptTests` (Skripttext und Auswertung der Recheck-URL), `ErrorMessageTests`, `LogDetailsTests` und `ModelsTests`. Neue Regeln bekommen ihre Tests in der passenden Datei. Code in `App/` (z. B. `LogFile`) liegt außerhalb des Packages und wird von Hand geprüft.
+Jede Komponente hat eine eigene Testdatei: `OutdatedParserTests` (Fixtures `real.json` als echte Ausgabe des Nutzers, `empty.json`, `formulae-only.json`, `casks-only.json`, `pinned.json`, `extra-fields.json`, `broken.json`, `blank.json` als leere Datei), `BrewLocatorTests` (injizierter `PATH`), `ProcessRunnerTests` (echte, harmlose Systembefehle: Exit-Codes, getrennte Ausgaben, mehrere MB, Timeout, Abbruch), `BrewCheckerTests` (mit `FakeRunner`: Argumente, Umgebung, Fehlerfälle), `PoliciesTests` (Tabellen inklusive angepinnter Pakete und neuer Versionen), `CheckStateMachineTests` (Phasen, Fehlerzählung, Offline, Upgrade, vorgemerkter Recheck), `UpgradeScriptTests` (Skripttext und Auswertung der Recheck-URL), `ErrorMessageTests`, `LogDetailsTests` und `ModelsTests`. Neue Regeln bekommen ihre Tests in der passenden Datei. Code in `App/` (z. B. `LogFile`) liegt außerhalb des Packages und wird von Hand geprüft.
 
 - `real.json` enthält nur ein Cask (`losslesscut`) und keine Formulae; Formulae und angepinnte Pakete kommen aus selbst geschriebenen Fixtures.
 - Tests dürfen nie von der Umgebung der Maschine abhängen. Gegenprobe: `HOMEBREW_NO_AUTO_UPDATE=1 swift test` muss ebenfalls grün sein.
