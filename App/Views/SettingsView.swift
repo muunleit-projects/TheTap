@@ -26,6 +26,22 @@ struct SettingsView: View {
         ("Einmal täglich", 86400),
     ]
 
+    /// Label for an interval outside the list (e.g. 180 s set with `defaults write`).
+    private static func customLabel(for seconds: Double) -> String {
+        if seconds < 60 {
+            return "Eigener Wert (\(Int(seconds)) s)"
+        }
+        return "Eigener Wert (\(Int((seconds / 60).rounded())) Min.)"
+    }
+
+    /// "1.0.1 (Build 12)", read from the Info.plist of the running app.
+    private static var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(version) (Build \(build))"
+    }
+
     /// The switch is on while the login item is registered, even if the user
     /// still has to approve it in the system settings.
     private var launchAtLoginBinding: Binding<Bool> {
@@ -63,6 +79,9 @@ struct SettingsView: View {
                     ForEach(Self.intervals, id: \.seconds) { interval in
                         Text(interval.label).tag(interval.seconds)
                     }
+                    if !Self.intervals.contains(where: { $0.seconds == checkInterval }) {
+                        Text(Self.customLabel(for: checkInterval)).tag(checkInterval)
+                    }
                 }
                 Toggle("Casks mit eigenem Updater einbeziehen", isOn: $includeGreedy)
                 Text("Gilt für die Prüfung und für „Alles aktualisieren“ (brew --greedy).")
@@ -89,6 +108,9 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+            }
+            Section {
+                LabeledContent("Version", value: Self.versionText)
             }
         }
         .formStyle(.grouped)
