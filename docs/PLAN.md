@@ -4,7 +4,7 @@
 
 ## Zweck und Kontext
 
-TheTap ist eine Menüleisten-App für macOS, die regelmäßig prüft, welche Homebrew-Pakete veraltet sind, darüber per Mitteilung informiert und auf Klick alle Upgrades im Terminal startet. Sie ist in erster Linie für den Eigengebrauch gedacht; andere laden die fertig gebaute App von GitHub herunter (Phase 7a), oder installieren sie über einen eigenen Homebrew-Tap (Phase 8). Seit Version 1.0.0 (Phasen 0 bis 8) läuft sie im Alltag, seit Version 1.0.1 (Phase 9) sind Tap und Release abgesichert; die Phasen 10 und 11 schließen kleine Lücken, bringen das Aktualisieren einzelner Pakete und eine englische Oberfläche.
+TheTap ist eine Menüleisten-App für macOS, die regelmäßig prüft, welche Homebrew-Pakete veraltet sind, darüber per Mitteilung informiert und auf Klick alle Upgrades im Terminal startet. Sie ist in erster Linie für den Eigengebrauch gedacht; andere laden die fertig gebaute App von GitHub herunter (Phase 7a), oder installieren sie über einen eigenen Homebrew-Tap (Phase 8). Seit Version 1.0.0 (Phasen 0 bis 8) läuft sie im Alltag, seit Version 1.0.1 (Phase 9) sind Tap und Release abgesichert, seit Version 1.1.0 (Phase 10) kann sie einzelne Pakete aktualisieren; Phase 11 bringt eine englische Oberfläche.
 
 Vorbild ist [muunleit-projects/show_updates](https://github.com/muunleit-projects/show_updates): eine Go-App mit Fyne-Fenster, die beim Login `brew update` und `brew outdated` ausführt. TheTap baut die Idee in Swift neu und ersetzt das Fenster durch ein Icon in der Menüleiste, das selbstständig prüft.
 
@@ -151,36 +151,13 @@ Jede Phase endet mit einem lauffähigen Stand und Kriterien, die der Nutzer selb
 | 7b – Update-Test über eigenen Homebrew-Tap  | Tap-Repo und Cask `thetap`, Schritt „Checksum“ in `release.yml`, `v1.0.0-beta.1` und `v1.0.0`, Update über „Alles aktualisieren“      | 02.12.2026 | `d96810c`      |
 | 8 – Homebrew-Tap veröffentlichen            | README-Abschnitt „Install with Homebrew“ (mit `brew trust`), Audit, Release-Ablauf bis in den Tap                                       | 02.12.2026 | `8807ab2`      |
 | 9 – Pflege und Absicherung                  | Tap-README, Lizenz und CI, Actions auf SHAs, Dependabot, `check-version.sh` und Bescheinigung in `release.yml`, Ergebnis des Upgrades, Zed statt VS Code, Release `v1.0.1` über den Tap | 11.12.2026 | `1462d42`      |
+| 10 – Feinschliff und Einzel-Upgrade         | `CheckStateMachine` in BrewCheck, „Log öffnen“ ohne Logdatei, Prüfung nach Umschalten von „Casks mit eigenem Updater“, Version und eigenes Intervall in den Einstellungen, „Nur dieses aktualisieren“, Release `v1.1.0` über den Tap | 14.12.2026 | `f212636`      |
 
-Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026, vor dem 24.11.2026, vor dem 02.12.2026 und vor dem 11.12.2026). Was der Update-Test ergeben hat, steht in `SPEC.md` unter „Erprobtes Verhalten“ und in der README unter „Updating“.
+Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026, vor dem 24.11.2026, vor dem 02.12.2026, vor dem 11.12.2026 und vor dem 14.12.2026). Was der Update-Test ergeben hat, steht in `SPEC.md` unter „Erprobtes Verhalten“ und in der README unter „Updating“.
 
 ### Geplante Phasen
 
-Geplant am 04.12.2026 nach einer Durchsicht beider Repos. Reihenfolge: 10, 11. Jede Phase endet mit einem Release über den Tap.
-
-#### Phase 10 – Feinschliff und Einzel-Upgrade (Release `v1.1.0`)
-
-Kleine offene Probleme aus `STATUS.md` und das Aktualisieren einzelner Pakete.
-
-1. **Zustandslogik testbar machen.** Phasenwechsel, Fehlerzählung, vorgemerkter Recheck und Offline wandern aus `AppState` als reiner Typ `CheckStateMachine` nach BrewCheck und bekommen Tests wie `Policies`. Kommt vor Schritt 5, weil das Einzel-Upgrade diese Logik erweitert.
-2. **„Log öffnen“ ohne Datei:** dieselbe Logik wie „Log im Finder zeigen“ in den Einstellungen.
-3. **Sofort prüfen nach Umschalten von „Casks mit eigenem Updater“:** ohne `brew update`, wie der Recheck.
-4. **Version und eigenes Intervall in den Einstellungen:** unten „TheTap 1.1.0 (Build 12)“ aus `CFBundleShortVersionString` und `CFBundleVersion`; ein `checkInterval` außerhalb der Auswahl erscheint als Eintrag „Eigener Wert (… Min.)“ statt als leeres Feld.
-5. **Einzelnes Paket aktualisieren:**
-   - Kontextmenü (Rechtsklick) auf einer Zeile der Paketliste: „Nur dieses aktualisieren“. Deaktiviert bei angepinnten Paketen, während einer Prüfung und während eines Upgrades.
-   - Dasselbe `.command`-Skript mit `brew upgrade --formula <Name>` bzw. `brew upgrade --cask <Name>`; die Angabe trennt Formula und Cask mit gleichem Namen. Der Name steht wie der brew-Pfad in einfachen Anführungszeichen.
-   - Danach wie bei „Alles aktualisieren“: Zustand „Upgrade läuft“, Recheck mit Exit-Code (seit 1.0.1).
-   - `UpgradeScript.content` bekommt einen optionalen Paket-Parameter; Tests in `UpgradeScriptTests`.
-6. **Dokumente:** `SPEC.md` (Upgrade, Panel, Einstellungen) und README („Package list“, „Upgrade“, „Settings“).
-7. **Release `v1.1.0`.**
-
-Abnahmekriterien:
-
-- [ ] „Log öffnen“ zeigt ohne Logdatei den Ordner oder einen Hinweis.
-- [ ] Nach dem Umschalten von „Casks mit eigenem Updater“ ändert sich die Liste innerhalb einer Minute.
-- [ ] Das Einstellungsfenster zeigt Version und Build-Nummer; ein eigenes Intervall erscheint als eigener Eintrag.
-- [ ] „Nur dieses aktualisieren“ aktualisiert genau ein Paket (je einmal mit einer Formula und einem Cask probiert); danach fehlt es in der Liste, die übrigen sind noch da. Bei der Formula eine ohne veraltete Abhängigkeiten nehmen, denn brew zieht diese mit (siehe `SPEC.md`, „Erprobtes Verhalten“).
-- [ ] Bei einem angepinnten Paket ist der Eintrag deaktiviert.
+Geplant am 04.12.2026 nach einer Durchsicht beider Repos. Die Phase endet mit einem Release über den Tap.
 
 #### Phase 11 – Englische Oberfläche (Release `v1.2.0`)
 

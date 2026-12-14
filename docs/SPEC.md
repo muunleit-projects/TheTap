@@ -275,6 +275,10 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 
 - Der Release-Workflow hat den Cask selbst aktualisiert (Commit `thetap 1.0.1` von `github-actions[bot]`, Prüfsumme gleich der SHA-256 der Release-ZIP). `brew outdated --cask --greedy` zeigte `thetap (1.0.0) != 1.0.1`, „Alles aktualisieren“ aktualisierte TheTap; danach lief genau eine Kopie, `brew list --cask --versions thetap` zeigte `1.0.1`. macOS fragte nichts und bemängelte nichts.
 
+**Update 1.0.1 → 1.1.0 über Homebrew** (14.12.2026, ad hoc signiert)
+
+- Der Release-Workflow hat den Cask wieder selbst aktualisiert (Commit `thetap 1.1.0`, Prüfsumme gleich der SHA-256 der Release-ZIP); `gh attestation verify` meldet Erfolg. `brew outdated --cask --greedy` zeigte `thetap (1.0.1) != 1.1.0`, „Alles aktualisieren“ aktualisierte TheTap zusammen mit den übrigen Paketen; danach lief genau eine Kopie (`x86_64 arm64`), die Einstellungen zeigten die neue Version samt Build-Nummer des Workflows. macOS fragte nichts und bemängelte nichts, „Beim Anmelden starten“ blieb an.
+
 **macOS**
 
 - `NWPathMonitor` meldet einen Wechsel oft mehrfach kurz nacheinander. Der `AppDelegate` loggt jede Meldung; `AppState.networkChanged` ignoriert eine Meldung ohne Statuswechsel.
