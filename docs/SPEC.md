@@ -114,8 +114,8 @@ Die Namen sind SF Symbols und auf dem Mac des Nutzers bestätigt, ebenso `pin`. 
 ### Panel (`MenuBarExtra`, Stil `.window`)
 
 1. Kopfzeile mit Phase und „Zuletzt geprüft: vor 12 Min.“ (`RelativeDateTimeFormatter`, deutsch, jede Minute neu berechnet). Darunter, nur wenn das letzte Upgrade mit Exit-Code ≠ 0 endete, ein orangener Hinweis mit `exclamationmark.triangle`: „brew meldet beim Upgrade einen Fehler (Exit-Code 3). Details im Terminal-Fenster und im Log.“ (`AppState.upgradeFailureMessage`).
-2. Paketliste: erst Formulae, dann Casks; je Zeile Name und „installiert → neu“. Angepinnte Pakete grau mit Pin-Symbol. Ab 12 Zeilen scrollt die Liste, statt das Panel wachsen zu lassen.
-3. Knöpfe: „Alles aktualisieren“ in eigener Zeile (nur aktiv bei mindestens einem nicht angepinnten Paket; während eines Upgrades deaktiviert mit Text „Upgrade läuft im Terminal …“); „Jetzt prüfen“ (während einer Prüfung und während eines Upgrades deaktiviert), daneben „Log öffnen“ nur in der Phase „Fehler“ und solange der Hinweis auf ein fehlgeschlagenes Upgrade steht; in eigener Zeile „Einstellungen …“ (`SettingsLink`) und „Beenden“.
+2. Paketliste: erst Formulae, dann Casks; je Zeile Name und „installiert → neu“. Angepinnte Pakete grau mit Pin-Symbol. Rechtsklick auf eine Zeile: „Nur dieses aktualisieren“ (siehe „Upgrade“). Ab 12 Zeilen scrollt die Liste, statt das Panel wachsen zu lassen.
+3. Knöpfe: „Alles aktualisieren“ in eigener Zeile (nur aktiv bei mindestens einem nicht angepinnten Paket; während eines Upgrades deaktiviert mit Text „Upgrade läuft im Terminal …“); „Jetzt prüfen“ (während einer Prüfung und während eines Upgrades deaktiviert), daneben „Log öffnen“ nur in der Phase „Fehler“ und solange der Hinweis auf ein fehlgeschlagenes Upgrade steht (ohne Logdatei und ohne Ordner erscheint unter den Knöpfen ein Hinweis); in eigener Zeile „Einstellungen …“ (`SettingsLink`) und „Beenden“.
 
 ### Prüfplan (`Scheduler`)
 

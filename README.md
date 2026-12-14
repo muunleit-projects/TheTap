@@ -13,7 +13,7 @@ The idea comes from [show_updates](https://github.com/muunleit-projects/show_upd
 ## Features
 
 - **Overview in the menu bar:** The icon shows the state and the number of available updates.
-- **Package list:** Formulae and casks with the installed and the new version. Pinned packages appear greyed out with a pin symbol and are not counted, because `brew upgrade` skips them.
+- **Package list:** Formulae and casks with the installed and the new version. Pinned packages appear greyed out with a pin symbol and are not counted, because `brew upgrade` skips them. A right-click on a row offers „Nur dieses aktualisieren“ (_Upgrade only this one_).
 - **Automatic checks:** shortly after launch, then at the configured interval (default: every 6 hours), after waking from sleep, and as soon as the network is back.
 - **Notifications only for new things:** TheTap speaks up only when new outdated packages appear, not on every check. You can start the upgrade straight from the notification.
 - **Upgrade in Terminal:** „Alles aktualisieren“ (_Upgrade all_) starts `brew upgrade` in the Terminal app, so casks that need a password can ask for it. Afterwards the list refreshes by itself.
@@ -40,15 +40,17 @@ A click on the icon opens the panel:
 
 - **Header** with the state (e.g. „3 Updates verfügbar“, _3 updates available_) and the time of the last check („Zuletzt geprüft: vor 12 Min.“, _Last checked: 12 min. ago_).
 - **Failed upgrade notice:** If the last upgrade ended with an exit code other than 0, an orange notice appears below the header, e.g. „brew meldet beim Upgrade einen Fehler (Exit-Code 3). Details im Terminal-Fenster und im Log.“ (_brew reports an error during the upgrade (exit code 3). Details in the Terminal window and in the log._). It is only a notice: the icon and the state of the check stay as they are.
-- **List** of the outdated packages, formulae first, then casks, each as `installed → new`.
+- **List** of the outdated packages, formulae first, then casks, each as `installed → new`. A right-click on a row opens a menu with **Nur dieses aktualisieren** (_Upgrade only this one_); see [Upgrade](#upgrade).
 - **Alles aktualisieren** (_Upgrade all_): starts the upgrade in Terminal. The button is active only if at least one package that is not pinned is outdated. While an upgrade is running it is disabled and reads „Upgrade läuft im Terminal …“ (_Upgrade running in Terminal …_).
 - **Jetzt prüfen** (_Check now_): refreshes the Homebrew data immediately and checks. An error is shown right away. It is disabled during a check and during an upgrade.
-- **Log öffnen** (_Open log_): appears only when there is an error or while the notice about a failed upgrade is shown.
+- **Log öffnen** (_Open log_): appears only when there is an error or while the notice about a failed upgrade is shown. If the log file is missing, the folder opens instead; if that is missing too, the panel shows „Noch kein Log vorhanden. Es entsteht beim ersten Fehler.“ (_No log yet. It is created at the first error._).
 - **Einstellungen …** (_Settings …_) and **Beenden** (_Quit_).
 
 ### Upgrade
 
 „Alles aktualisieren“ writes a small script to the temporary folder and opens it in the Terminal app. The script runs `brew upgrade --greedy --no-ask` (`--greedy` only if „Casks mit eigenem Updater einbeziehen“, _include casks with their own updater_, is switched on). At the end it reports back to TheTap via `thetap://recheck`, the list is reloaded, and the window waits for a key press so you can read the output of brew in peace. If you abort the upgrade with Ctrl+C or close the Terminal window, the script reports back to TheTap as well, and the list is reloaded.
+
+**Upgrading a single package:** A right-click on a row in the package list opens „Nur dieses aktualisieren“ (_Upgrade only this one_). It starts the same script in Terminal, but runs `brew upgrade --formula '<name>' --no-ask` (for a cask `--cask`), without `--greedy`: brew upgrades a cask that is named explicitly anyway. Everything else works as for „Alles aktualisieren“: the panel shows „Upgrade läuft im Terminal …“, and afterwards the list refreshes. The entry is disabled for pinned packages, during a check and during an upgrade. Note that brew also upgrades outdated dependencies of a formula (for `ffmpeg`, for example, outdated libraries it needs), so more than one package may change.
 
 **If the upgrade fails:** The script remembers the exit code of `brew upgrade` and sends it along (`thetap://recheck?status=<code>`). With a code other than 0 the Terminal window says „brew meldet einen Fehler (Exit-Code N). TheTap zeigt das jetzt an.“ (_brew reports an error (exit code N). TheTap shows this now._) instead of „Fertig.“ (_Done._), the panel shows the orange notice described above, and `thetap.log` gets an entry „Upgrade failed“. The notice disappears after the next upgrade that succeeds or is aborted, and when you start the next upgrade. If you abort an upgrade, there is no exit code, so no notice appears.
 
@@ -144,10 +146,12 @@ You open the window in the panel via „Einstellungen …“. All values are kep
 | Setting (as shown in the app)         | Default        | Effect                                                                                                                                                                   |
 | ------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Beim Anmelden starten                 | off            | _Launch at login._ Adds TheTap to the macOS login items. If macOS is waiting for your approval, the button „Anmeldeobjekte öffnen“ (_Open login items_) takes you there. |
-| Prüfintervall                         | Alle 6 Stunden | _Check interval._ Every hour, every 3, 6 or 12 hours, or once a day. A change takes effect immediately, without a restart.                                               |
-| Casks mit eigenem Updater einbeziehen | on             | _Include casks with their own updater._ Corresponds to `brew --greedy` and applies to checking and upgrading, from the next call on.                                     |
+| Prüfintervall                         | Alle 6 Stunden | _Check interval._ Every hour, every 3, 6 or 12 hours, or once a day. A change takes effect immediately, without a restart. A value set outside the list (for example with `defaults write`, see [Resetting values](#resetting-values)) is kept and shown as „Eigener Wert (3 Min.)“ (_Custom value (3 min.)_).                                               |
+| Casks mit eigenem Updater einbeziehen | on             | _Include casks with their own updater._ Corresponds to `brew --greedy` and applies to checking and upgrading. Switching it triggers a check right away (without `brew update`, not during an upgrade), so the list matches the new setting.                                     |
 | Mitteilungen senden                   | on             | _Send notifications._ Switches TheTap's notifications off. If notifications are not allowed in macOS, the window shows a button that opens the System Settings.          |
-| Log im Finder zeigen                  | –              | _Show log in Finder._ Selects the log file in Finder.                                                                                                                    |
+| Log im Finder zeigen                  | –              | _Show log in Finder._ Selects the log file in Finder; without a file it opens the folder, and without a folder a hint appears.                                                                                                                    |
+
+The last line of the window shows the version and build number of the running app, e.g. „Version 1.1.0 (Build 12)“. A local build always has build number 1; only the release workflow counts up.
 
 You should switch on „Beim Anmelden starten“ only with the copy in `/Applications`. If there are several copies of the app, it is not certain which one macOS starts at login.
 
