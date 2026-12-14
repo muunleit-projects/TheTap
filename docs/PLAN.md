@@ -169,7 +169,6 @@ Kleine offene Probleme aus `STATUS.md` und das Aktualisieren einzelner Pakete.
 5. **Einzelnes Paket aktualisieren:**
    - Kontextmenü (Rechtsklick) auf einer Zeile der Paketliste: „Nur dieses aktualisieren“. Deaktiviert bei angepinnten Paketen, während einer Prüfung und während eines Upgrades.
    - Dasselbe `.command`-Skript mit `brew upgrade --formula <Name>` bzw. `brew upgrade --cask <Name>`; die Angabe trennt Formula und Cask mit gleichem Namen. Der Name steht wie der brew-Pfad in einfachen Anführungszeichen.
-   - Ungeprüft: ob ein einzeln genannter Cask mit eigenem Updater zusätzlich `--greedy` braucht. Vor dem Bau mit `brew upgrade --help` und einer Handprobe klären.
    - Danach wie bei „Alles aktualisieren“: Zustand „Upgrade läuft“, Recheck mit Exit-Code (seit 1.0.1).
    - `UpgradeScript.content` bekommt einen optionalen Paket-Parameter; Tests in `UpgradeScriptTests`.
 6. **Dokumente:** `SPEC.md` (Upgrade, Panel, Einstellungen) und README („Package list“, „Upgrade“, „Settings“).
@@ -180,7 +179,7 @@ Abnahmekriterien:
 - [ ] „Log öffnen“ zeigt ohne Logdatei den Ordner oder einen Hinweis.
 - [ ] Nach dem Umschalten von „Casks mit eigenem Updater“ ändert sich die Liste innerhalb einer Minute.
 - [ ] Das Einstellungsfenster zeigt Version und Build-Nummer; ein eigenes Intervall erscheint als eigener Eintrag.
-- [ ] „Nur dieses aktualisieren“ aktualisiert genau ein Paket (je einmal mit einer Formula und einem Cask probiert); danach fehlt es in der Liste, die übrigen sind noch da.
+- [ ] „Nur dieses aktualisieren“ aktualisiert genau ein Paket (je einmal mit einer Formula und einem Cask probiert); danach fehlt es in der Liste, die übrigen sind noch da. Bei der Formula eine ohne veraltete Abhängigkeiten nehmen, denn brew zieht diese mit (siehe `SPEC.md`, „Erprobtes Verhalten“).
 - [ ] Bei einem angepinnten Paket ist der Eintrag deaktiviert.
 
 #### Phase 11 – Englische Oberfläche (Release `v1.2.0`)

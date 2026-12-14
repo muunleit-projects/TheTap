@@ -74,7 +74,7 @@ Die übrigen Bausteine:
 - **`OutdatedParser`:** Format wie in `Fixtures/real.json`. Tolerant: fehlendes `formulae` oder `casks` = leere Liste, fehlendes `pinned` = `false`, unbekannte Felder ignorieren, `installed_versions` auch als einzelner String. Leere oder ungültige Ausgabe → `invalidJSON` mit den ersten 500 Zeichen. Sortierung: erst Formulae, dann Casks, jeweils nach Name (`localizedStandardCompare`).
 - **`BrewCheckError.userMessage`** (`BrewCheckError+Message.swift`): eine deutsche Zeile pro Fall, gemeinsam für CLI und App (Texte unter „Fehlerbehandlung und Logging“).
 - **`BrewCheckError.logDetails`** (`BrewCheckError+LogDetails.swift`): englischer Logtext mit Befehl, Exit-Code und den letzten 200 Zeilen Ausgabe.
-- **`UpgradeScript.content(brewPath:greedy:)`:** Text des `.command`-Skripts (siehe „Upgrade“). Der brew-Pfad steht in einfachen Anführungszeichen, ein `'` darin wird zu `'\''`.
+- **`UpgradeScript.content(brewPath:greedy:package:)`:** Text des `.command`-Skripts (siehe „Upgrade“). Mit `package` steht statt `--greedy` ` --formula '<Name>'` bzw. ` --cask '<Name>'` im Aufruf. Der brew-Pfad und der Paketname stehen in einfachen Anführungszeichen, ein `'` darin wird zu `'\''`.
 - **`UpgradeScript.upgradeOutcome(recheckURL:)`** (ebenfalls in `UpgradeScript.swift`, nicht in `Policies`): liest den Parameter `status` der Recheck-URL und liefert ein `UpgradeOutcome` (`.succeeded`, `.failed(exitCode:)`, `.unknown`). Gültig sind ganze Zahlen von 0 bis 255; alles andere gibt `.unknown`.
 
 **Reine Regeln (`Policies`).** Alles, was die App entscheidet, aber ohne Oberfläche berechenbar ist, liegt hier als reine Funktion ohne Seiteneffekte:
@@ -192,6 +192,7 @@ recheck
 read -k 1 "?Zum Schließen eine beliebige Taste drücken …"
 ```
 
+- **Einzelnes Paket:** Das Kontextmenü (Rechtsklick) einer Zeile in der Paketliste bietet „Nur dieses aktualisieren“ (`AppState.startUpgrade(of:)`). Es nutzt dasselbe Skript, aber `brew upgrade --formula '<Name>' --no-ask` bzw. `--cask`, ohne `--greedy`. Der Eintrag ist deaktiviert bei angepinnten Paketen, während einer Prüfung und während eines Upgrades (`CheckStateMachine.canUpgradePackage(_:)`). Danach läuft alles wie bei „Alles aktualisieren“ (Zustand „Upgrade läuft“, Recheck mit Status).
 - `thetap://recheck` löst eine Prüfung **ohne** `brew update` aus (die Daten sind frisch) und beendet den Zustand „Upgrade läuft“.
 - Der Exit-Code von `brew upgrade` wird sofort danach in `upgrade_status` gesichert, denn schon `echo` würde `$?` überschreiben. Bei 0 steht „Fertig.“ im Terminal, sonst „brew meldet einen Fehler (Exit-Code N) …“. Der Recheck hängt den Code als `?status=N` an die URL; nach einem Abbruch (Strg+C, Fenster schließen) gibt es keinen Code, die URL bleibt ohne `status`.
 - TheTap wertet `status` mit `UpgradeScript.upgradeOutcome(recheckURL:)` aus. Bei `.failed` zeigt das Panel den Hinweis und die Logdatei bekommt einen Eintrag (siehe „Fehlerbehandlung und Logging“); `.succeeded` und `.unknown` löschen den Hinweis, ebenso der Start des nächsten Upgrades. Der Hinweis ist keine Phase der Prüfung: Phase und Icon bleiben unberührt, die Prüfung läuft in jedem Fall.
@@ -258,6 +259,7 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 
 **brew**
 
+- Einzelnes Paket (14.12.2026, `--dry-run`): `brew upgrade --dry-run --cask tailscale-app` meldet das Update auch ohne `--greedy`, obwohl `brew outdated` den Cask ohne `--greedy` nicht zeigt; mit `--greedy` dasselbe Ergebnis. Ein genannter Cask braucht `--greedy` also nicht. `brew upgrade --formula ffmpeg` aktualisiert die veralteten Abhängigkeiten (`sdl2-compat`, `x265`) mit; „Nur dieses aktualisieren“ kann bei einer Formula also mehr als ein Paket ändern. `brew upgrade` kennt außerdem `--greedy-latest` und `--greedy-auto-updates`.
 - `brew upgrade` kennt `--no-ask` (kurz `-y`) und `--greedy` (kurz `-g`).
 - Ohne Netz scheitert `brew update` mit Exit-Code 1 und „Could not resolve host“; die App zeigt dann „Offline“, sofern `NWPathMonitor` das Netz als weg meldet.
 - Ohne `HOMEBREW_NO_AUTO_UPDATE` aktualisiert `brew outdated` die API-Daten selbst; ein CLI-Lauf mit `--no-update` zeigt deshalb ggf. weniger Pakete als ein manueller `brew outdated`.

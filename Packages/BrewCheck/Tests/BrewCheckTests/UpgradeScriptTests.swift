@@ -23,6 +23,45 @@ struct UpgradeScriptTests {
         #expect(!script.contains("--greedy"))
     }
 
+    private func package(_ name: String, _ kind: PackageKind) -> OutdatedPackage {
+        OutdatedPackage(
+            name: name, kind: kind, installedVersions: ["1.0"], currentVersion: "2.0",
+            pinned: false)
+    }
+
+    @Test func singleFormulaNamesTheFormula() {
+        let script = UpgradeScript.content(
+            brewPath: brew, greedy: true, package: package("flyctl", .formula))
+        #expect(script.contains("upgrade --formula 'flyctl' --no-ask"))
+    }
+
+    @Test func singleCaskNamesTheCask() {
+        let script = UpgradeScript.content(
+            brewPath: brew, greedy: false, package: package("tailscale-app", .cask))
+        #expect(script.contains("upgrade --cask 'tailscale-app' --no-ask"))
+    }
+
+    @Test func singlePackageIgnoresGreedy() {
+        let script = UpgradeScript.content(
+            brewPath: brew, greedy: true, package: package("tailscale-app", .cask))
+        #expect(!script.contains("--greedy"))
+    }
+
+    @Test func singlePackageNameIsQuoted() {
+        let script = UpgradeScript.content(
+            brewPath: brew, greedy: true, package: package("o'brien", .formula))
+        #expect(script.contains(#"upgrade --formula 'o'\''brien' --no-ask"#))
+    }
+
+    @Test func singlePackageKeepsTrapsAndRecheck() throws {
+        let script = UpgradeScript.content(
+            brewPath: brew, greedy: true, package: package("flyctl", .formula))
+        let exitTrap = try #require(script.range(of: "trap recheck EXIT"))
+        let upgrade = try #require(script.range(of: "upgrade --formula"))
+        #expect(exitTrap.lowerBound < upgrade.lowerBound)
+        #expect(script.contains("open -g \"thetap://recheck?status=$upgrade_status\""))
+    }
+
     @Test func quotesPathWithSpaceAndApostrophe() {
         let quoted = UpgradeScript.shellQuoted("/Users/o'brien/my brew")
         #expect(quoted == #"'/Users/o'\''brien/my brew'"#)

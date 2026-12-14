@@ -23,9 +23,20 @@ public enum UpgradeScript {
     /// - Parameters:
     ///   - brewPath: absolute path of the brew executable.
     ///   - greedy: whether to pass `--greedy` (casks with their own updater).
-    public static func content(brewPath: String, greedy: Bool) -> String {
+    ///   - package: upgrade only this package. `--formula` or `--cask` tells brew
+    ///     which one is meant if both exist; `--greedy` is not needed, brew
+    ///     upgrades a named cask anyway. Without a package everything is upgraded.
+    public static func content(
+        brewPath: String, greedy: Bool, package: OutdatedPackage? = nil
+    ) -> String {
         let brew = shellQuoted(brewPath)
-        let greedyFlag = greedy ? " --greedy" : ""
+        let upgradeArguments: String
+        if let package {
+            let kind = package.kind == .cask ? "--cask" : "--formula"
+            upgradeArguments = " \(kind) \(shellQuoted(package.name))"
+        } else {
+            upgradeArguments = greedy ? " --greedy" : ""
+        }
         return """
         #!/bin/zsh
         eval "$(\(brew) shellenv)"
@@ -43,7 +54,7 @@ public enum UpgradeScript {
         }
         trap recheck EXIT
         trap 'recheck; exit 130' INT
-        \(brew) upgrade\(greedyFlag) --no-ask
+        \(brew) upgrade\(upgradeArguments) --no-ask
         upgrade_status=$?
         echo
         if (( upgrade_status != 0 )); then

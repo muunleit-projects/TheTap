@@ -59,6 +59,12 @@ public struct CheckStateMachine: Sendable, Equatable {
     /// Whether an upgrade can be started right now.
     public var canUpgrade: Bool { badgeCount > 0 && !upgradeRunning && !isChecking }
 
+    /// Whether this one package can be upgraded right now. Pinned packages
+    /// are skipped by `brew upgrade`.
+    public func canUpgradePackage(_ package: OutdatedPackage) -> Bool {
+        !package.pinned && !upgradeRunning && !isChecking
+    }
+
     // MARK: Checks
 
     /// Asked by every automatic trigger. Being offline switches to the offline phase.

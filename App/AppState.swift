@@ -159,8 +159,27 @@ final class AppState {
     /// failed upgrade.
     func startUpgrade() {
         guard canUpgrade else { return }
+        launchUpgrade(package: nil)
+    }
+
+    /// Whether the context menu entry "Nur dieses aktualisieren" is enabled.
+    func canUpgradeSingle(_ package: OutdatedPackage) -> Bool {
+        machine.canUpgradePackage(package)
+    }
+
+    /// Like `startUpgrade()`, but for one package. Without `--greedy`: brew
+    /// upgrades a named cask anyway.
+    func startUpgrade(of package: OutdatedPackage) {
+        guard machine.canUpgradePackage(package) else { return }
+        logger.notice(
+            "Upgrading one package: \(package.name, privacy: .public) (\(package.kind.rawValue, privacy: .public))"
+        )
+        launchUpgrade(package: package)
+    }
+
+    private func launchUpgrade(package: OutdatedPackage?) {
         do {
-            try UpgradeLauncher.start(greedy: includeGreedy)
+            try UpgradeLauncher.start(greedy: includeGreedy, package: package)
             machine.upgradeStarted()
             scheduleUpgradeTimeout()
         } catch let error as BrewCheckError {

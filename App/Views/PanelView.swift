@@ -17,7 +17,10 @@ struct PanelView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !state.packages.isEmpty {
-                PackageListView(packages: state.packages)
+                PackageListView(
+                    packages: state.packages,
+                    canUpgrade: { state.canUpgradeSingle($0) },
+                    onUpgrade: { state.startUpgrade(of: $0) })
             }
             Divider()
             Button {

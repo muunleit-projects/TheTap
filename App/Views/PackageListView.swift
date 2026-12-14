@@ -4,6 +4,9 @@ import SwiftUI
 /// Formulae first, then casks. Scrolls from about 12 rows on.
 struct PackageListView: View {
     let packages: [OutdatedPackage]
+    /// Whether "Nur dieses aktualisieren" is enabled for a package.
+    let canUpgrade: (OutdatedPackage) -> Bool
+    let onUpgrade: (OutdatedPackage) -> Void
 
     private static let rowHeight: CGFloat = 22
     private static let maxRows = 12
@@ -38,6 +41,12 @@ struct PackageListView: View {
             ForEach(items, id: \.key) { package in
                 PackageRow(package: package)
                     .frame(height: Self.rowHeight)
+                    .contextMenu {
+                        Button("Nur dieses aktualisieren") {
+                            onUpgrade(package)
+                        }
+                        .disabled(!canUpgrade(package))
+                    }
             }
         }
     }

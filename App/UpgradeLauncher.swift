@@ -35,9 +35,11 @@ enum UpgradeLaunchError: Error, CustomStringConvertible {
 enum UpgradeLauncher {
     static let scriptName = "thetap-upgrade.command"
 
-    static func start(greedy: Bool) throws {
+    /// Upgrades everything, or only `package` if given.
+    static func start(greedy: Bool, package: OutdatedPackage? = nil) throws {
         let brew = try BrewLocator().locate()
-        let content = UpgradeScript.content(brewPath: brew.path, greedy: greedy)
+        let content = UpgradeScript.content(
+            brewPath: brew.path, greedy: greedy, package: package)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(scriptName)
 
         do {

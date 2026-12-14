@@ -205,6 +205,25 @@ import Testing
         }
     }
 
+    @Test func singlePackageCanBeUpgradedWhenIdle() {
+        let machine = checked([pkg("git")])
+        #expect(machine.canUpgradePackage(pkg("git")))
+    }
+
+    @Test func pinnedPackageCannotBeUpgradedAlone() {
+        let machine = checked([pkg("git", pinned: true)])
+        #expect(!machine.canUpgradePackage(pkg("git", pinned: true)))
+    }
+
+    @Test func singlePackageNotDuringCheckOrUpgrade() {
+        var checking = CheckStateMachine()
+        _ = checking.beginCheck(manual: false)
+        var upgrading = checked([pkg("git")])
+        upgrading.upgradeStarted()
+        #expect(!checking.canUpgradePackage(pkg("git")))
+        #expect(!upgrading.canUpgradePackage(pkg("git")))
+    }
+
     @Test func requestRecheckRunsAtOnceWhenIdle() {
         var machine = checked([pkg("git")])
         let runNow = machine.requestRecheck()
