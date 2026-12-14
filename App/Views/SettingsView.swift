@@ -106,6 +106,9 @@ struct SettingsView: View {
         .onChange(of: checkInterval) {
             state.checkIntervalChanged()
         }
+        .onChange(of: includeGreedy) {
+            Task { await state.includeGreedyChanged() }
+        }
     }
 
     // MARK: Launch at login

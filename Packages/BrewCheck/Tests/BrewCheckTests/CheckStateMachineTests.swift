@@ -205,6 +205,31 @@ import Testing
         }
     }
 
+    @Test func requestRecheckRunsAtOnceWhenIdle() {
+        var machine = checked([pkg("git")])
+        let runNow = machine.requestRecheck()
+        let pending = machine.takePendingRecheck()
+        #expect(runNow)
+        #expect(!pending)
+    }
+
+    @Test func requestRecheckDuringACheckIsQueued() {
+        var machine = CheckStateMachine()
+        _ = machine.beginCheck(manual: false)
+        let runNow = machine.requestRecheck()
+        machine.checkSucceeded([], at: now)
+        let afterwards = machine.takePendingRecheck()
+        #expect(!runNow)
+        #expect(afterwards)
+    }
+
+    @Test func requestRecheckKeepsTheFailedUpgradeHint() {
+        var machine = CheckStateMachine()
+        _ = machine.recheckRequested(outcome: .failed(exitCode: 3))
+        _ = machine.requestRecheck()
+        #expect(machine.lastUpgradeFailureCode == 3)
+    }
+
     @Test func recheckDuringACheckIsQueuedAndRunsOnce() {
         var machine = CheckStateMachine()
         _ = machine.beginCheck(manual: false)

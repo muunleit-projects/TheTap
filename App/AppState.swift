@@ -92,6 +92,25 @@ final class AppState {
         onCheckIntervalChange?()
     }
 
+    /// Called by the settings when "include casks with their own updater" is
+    /// switched. Checks at once so the list matches the new setting: without
+    /// `brew update` (the data is fresh) and as a manual check, because the user
+    /// asked for it. Not during an upgrade, which would collide with brew in
+    /// Terminal; the recheck after the upgrade uses the new setting anyway. If a
+    /// check is running, the new one is queued and runs right after it.
+    func includeGreedyChanged() async {
+        logger.notice("Include greedy changed to \(self.includeGreedy, privacy: .public)")
+        guard !machine.upgradeRunning else {
+            logger.notice("No check after the change: an upgrade is running")
+            return
+        }
+        if machine.requestRecheck() {
+            await checkNow(runUpdate: false, manual: true)
+        } else {
+            logger.notice("Check after the change queued: a check is running")
+        }
+    }
+
     /// Entry point for all automatic triggers. Starts a check with `brew update`
     /// only if no check is running, no upgrade is running, the network is up and
     /// a check is due. Every decision is logged.

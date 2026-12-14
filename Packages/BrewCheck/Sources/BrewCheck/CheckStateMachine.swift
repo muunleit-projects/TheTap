@@ -166,6 +166,12 @@ public struct CheckStateMachine: Sendable, Equatable {
         } else {
             lastUpgradeFailureCode = nil
         }
+        return requestRecheck()
+    }
+
+    /// Asks for a check without `brew update` that must not get lost. Returns
+    /// true if it can run now; while a check is running it is queued instead.
+    public mutating func requestRecheck() -> Bool {
         if isChecking {
             recheckPending = true
             return false
