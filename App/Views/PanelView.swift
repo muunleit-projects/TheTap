@@ -5,6 +5,8 @@ import SwiftUI
 struct PanelView: View {
     let state: AppState
 
+    @State private var logMissing = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
@@ -32,10 +34,15 @@ struct PanelView: View {
                 .disabled(state.isChecking || state.upgradeRunning)
                 if state.phase == .failed || state.upgradeFailureMessage != nil {
                     Button("Log öffnen") {
-                        NSWorkspace.shared.open(state.logFile.url)
+                        logMissing = state.logFile.show(revealInFinder: false) == .nothing
                     }
                 }
                 Spacer()
+            }
+            if logMissing {
+                Text(LogFile.missingHint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             HStack {
                 SettingsLink {

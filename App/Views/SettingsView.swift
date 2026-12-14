@@ -85,7 +85,7 @@ struct SettingsView: View {
                     revealLog()
                 }
                 if logMissing {
-                    Text("Noch kein Log vorhanden. Es entsteht beim ersten Fehler.")
+                    Text(LogFile.missingHint)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -152,21 +152,9 @@ struct SettingsView: View {
 
     // MARK: Log
 
-    /// Shows the log file in Finder; if it does not exist yet, opens its folder instead.
-    /// If neither exists (nothing has failed so far), the window shows a hint.
+    /// Shows the log file in Finder; without it, opens its folder; without that,
+    /// the window shows a hint.
     private func revealLog() {
-        let url = state.logFile.url
-        let fileManager = FileManager.default
-        let folder = url.deletingLastPathComponent()
-        if fileManager.fileExists(atPath: url.path) {
-            logMissing = false
-            NSWorkspace.shared.activateFileViewerSelecting([url])
-        } else if fileManager.fileExists(atPath: folder.path) {
-            logMissing = false
-            NSWorkspace.shared.open(folder)
-        } else {
-            logMissing = true
-            logger.notice("Show log: no log file or folder yet")
-        }
+        logMissing = state.logFile.show(revealInFinder: true) == .nothing
     }
 }

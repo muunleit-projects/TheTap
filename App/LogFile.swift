@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import os
 
@@ -23,6 +24,38 @@ final class LogFile {
         self.directory = dir
         self.url = dir.appending(path: Self.fileName, directoryHint: .notDirectory)
         self.maxBytes = maxBytes
+    }
+
+    /// What `show(revealInFinder:)` found.
+    enum ShowResult {
+        case file
+        case folder
+        case nothing
+    }
+
+    /// Hint for the user when there is neither a log file nor a log folder.
+    nonisolated static let missingHint = "Noch kein Log vorhanden. Es entsteht beim ersten Fehler."
+
+    /// Opens the log file (in Konsole), or selects it in Finder if `revealInFinder`.
+    /// If the file does not exist yet, opens its folder instead. If neither exists
+    /// (nothing has failed so far), nothing opens and the result is `.nothing`,
+    /// so the caller can show `missingHint`.
+    func show(revealInFinder: Bool) -> ShowResult {
+        let fileManager = FileManager.default
+        if fileManager.fileExists(atPath: url.path) {
+            if revealInFinder {
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            } else {
+                NSWorkspace.shared.open(url)
+            }
+            return .file
+        }
+        if fileManager.fileExists(atPath: directory.path) {
+            NSWorkspace.shared.open(directory)
+            return .folder
+        }
+        logger.notice("Show log: no log file or folder yet")
+        return .nothing
     }
 
     /// Appends one entry with a time stamp, followed by a blank line.
