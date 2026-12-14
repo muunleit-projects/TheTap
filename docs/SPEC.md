@@ -300,6 +300,14 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 - Die `xcodebuild`-Meldung „Using the first of multiple matching destinations“ ist harmlos.
 - `install.sh` baut nur `arm64`; Universal-Builds (Apple Silicon und Intel) entstehen nur auf dem Runner.
 
+**String Catalogs ohne Xcode-Oberfläche** (Wegwerf-Package und Mini-App, 14.12.2026)
+
+- Lokal (Xcode 27.2, Swift 6.4): `swift build`/`swift test` übersetzen einen `.xcstrings`-Katalog im Package (`defaultLocalization: "de"`, `.process("Resources")`) zu `.lproj`-Ordnern.
+- In der CI (Xcode 26.6, Swift 6.3.3) schlägt `swift test` im Standard fehl; mit `--build-system swiftbuild` ist es grün. Mit Swift 6.4 und `--build-system native` (abgekündigt) wird der Katalog nur roh kopiert, und es gibt keine `.lproj`.
+- `de.lproj` entsteht nur, wenn die Einträge auch eine deutsche Lokalisierung haben, obwohl Deutsch die Ausgangssprache ist.
+- `xcodebuild` übersetzt die Kataloge von App und Package (lokal und in der CI), ergänzt aber neue Texte aus dem Code nicht im Katalog.
+- Tests mit fester Sprache: das Unter-Bundle laden (`Bundle.module.url(forResource: "en", withExtension: "lproj")`) und darauf `localizedString(forKey:value:table:)` aufrufen.
+
 **Handproben**
 
 - Systemlog live: `log stream --predicate 'subsystem == "io.github.muunleit-projects.thetap"'`; rückwirkend `log show --last 5m --predicate …`. `Logger.notice` erscheint ohne weitere Optionen. Typische Zeilen: `Trigger: startup` bzw. `Trigger: timer`, `Starting check`, `Skipped: not due yet`, `Check interval changed to … s`, `Timer set: tick every 900 s`, `Authorization granted`, `Not sending: notifications are not allowed (1 new)`, `Launch at login registered`/`unregistered`, `Login item status: …`. Erfolgreiche Prüfungen loggt `AppState` nicht selbst; sichtbar sind sie nur über die Zeilen der Kategorie `notifications`.
