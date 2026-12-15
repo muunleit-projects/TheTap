@@ -1,0 +1,261 @@
+{
+  "sourceLanguage" : "de",
+  "strings" : {
+    "%@ und %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ und %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ and %@"
+          }
+        }
+      }
+    },
+    "%@, %@ und %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@ und %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, and %@"
+          }
+        }
+      }
+    },
+    "%@, %@, %@ und %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, %@ und %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, %@, and %@"
+          }
+        }
+      }
+    },
+    "%lld Homebrew-Updates verfügbar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Homebrew-Updates verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Homebrew updates available"
+          }
+        }
+      }
+    },
+    "%lld weitere" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld weitere"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more"
+          }
+        }
+      }
+    },
+    "1 Homebrew-Update verfügbar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Homebrew-Update verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Homebrew update available"
+          }
+        }
+      }
+    },
+    "1 weiteres" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 weiteres"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 more"
+          }
+        }
+      }
+    },
+    "Die Prüfung wurde abgebrochen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Prüfung wurde abgebrochen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The check was cancelled."
+          }
+        }
+      }
+    },
+    "Fertig. TheTap aktualisiert die Liste jetzt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig. TheTap aktualisiert die Liste jetzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done. TheTap is refreshing the list now."
+          }
+        }
+      }
+    },
+    "Homebrew nicht gefunden. Erwartet unter /opt/homebrew oder /usr/local." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew nicht gefunden. Erwartet unter /opt/homebrew oder /usr/local."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew not found. Expected in /opt/homebrew or /usr/local."
+          }
+        }
+      }
+    },
+    "Unerwartete Antwort von brew. Details im Log." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unerwartete Antwort von brew. Details im Log."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unexpected response from brew. See the log for details."
+          }
+        }
+      }
+    },
+    "Zum Schließen eine beliebige Taste drücken …" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Schließen eine beliebige Taste drücken …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press any key to close …"
+          }
+        }
+      }
+    },
+    "brew hat nicht rechtzeitig geantwortet. Neuer Versuch folgt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "brew hat nicht rechtzeitig geantwortet. Neuer Versuch folgt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "brew did not respond in time. Will try again."
+          }
+        }
+      }
+    },
+    "brew meldet einen Fehler (Exit-Code $upgrade_status). TheTap zeigt das jetzt an." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "brew meldet einen Fehler (Exit-Code $upgrade_status). TheTap zeigt das jetzt an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "brew reported an error (exit code $upgrade_status). TheTap is showing this now."
+          }
+        }
+      }
+    },
+    "brew meldet einen Fehler. Details im Log." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "brew meldet einen Fehler. Details im Log."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "brew reported an error. See the log for details."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

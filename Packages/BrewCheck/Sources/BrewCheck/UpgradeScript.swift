@@ -26,8 +26,12 @@ public enum UpgradeScript {
     ///   - package: upgrade only this package. `--formula` or `--cask` tells brew
     ///     which one is meant if both exist; `--greedy` is not needed, brew
     ///     upgrades a named cask anyway. Without a package everything is upgraded.
+    ///   - language: language of the texts in Terminal ("de" or "en"); `nil` means the
+    ///     language of the app. The texts must not contain `"`, `$` or backticks,
+    ///     because they stand inside double quotes in the script.
     public static func content(
-        brewPath: String, greedy: Bool, package: OutdatedPackage? = nil
+        brewPath: String, greedy: Bool, package: OutdatedPackage? = nil,
+        language: String? = nil
     ) -> String {
         let brew = shellQuoted(brewPath)
         let upgradeArguments: String
@@ -37,6 +41,14 @@ public enum UpgradeScript {
         } else {
             upgradeArguments = greedy ? " --greedy" : ""
         }
+        // `$upgrade_status` stays in the text: the shell fills it in.
+        let failedText = Localization.text(
+            "brew meldet einen Fehler (Exit-Code $upgrade_status). TheTap zeigt das jetzt an.",
+            language: language)
+        let doneText = Localization.text(
+            "Fertig. TheTap aktualisiert die Liste jetzt.", language: language)
+        let pressKeyText = Localization.text(
+            "Zum Schließen eine beliebige Taste drücken …", language: language)
         return """
         #!/bin/zsh
         eval "$(\(brew) shellenv)"
@@ -58,12 +70,12 @@ public enum UpgradeScript {
         upgrade_status=$?
         echo
         if (( upgrade_status != 0 )); then
-          echo "brew meldet einen Fehler (Exit-Code $upgrade_status). TheTap zeigt das jetzt an."
+          echo "\(failedText)"
         else
-          echo "Fertig. TheTap aktualisiert die Liste jetzt."
+          echo "\(doneText)"
         fi
         recheck
-        read -k 1 "?Zum Schließen eine beliebige Taste drücken …"
+        read -k 1 "?\(pressKeyText)"
 
         """
     }

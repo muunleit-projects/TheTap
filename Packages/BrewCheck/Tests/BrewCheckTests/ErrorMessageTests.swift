@@ -14,6 +14,6 @@ struct ErrorMessageTests {
     }
 
     @Test func invalidJSONHasMessage() {
-        #expect(BrewCheckError.invalidJSON("x").userMessage.contains("Unerwartete Antwort"))
+        #expect(BrewCheckError.invalidJSON("x").message(in: "de").contains("Unerwartete Antwort"))
     }
 }

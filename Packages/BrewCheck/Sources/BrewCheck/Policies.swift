@@ -20,7 +20,7 @@ extension OutdatedPackage {
     }
 }
 
-/// Title and body of the "new updates" notification (German, shown to the user).
+/// Title and body of the "new updates" notification (shown to the user).
 public struct NotificationText: Sendable, Equatable {
     public let title: String
     public let body: String
@@ -76,15 +76,16 @@ public enum Policies {
 
     /// Text of the notification. The title counts all upgradable packages
     /// (`badgeCount`); the body names the new ones: up to three names, then
-    /// "und N weitere".
+    /// "and N more". `language` is "de" or "en"; `nil` means the language of the app.
     public static func notificationText(
         newPackages: [OutdatedPackage],
-        badgeCount: Int
+        badgeCount: Int,
+        language: String? = nil
     ) -> NotificationText {
         let title =
             badgeCount == 1
-            ? "1 Homebrew-Update verfügbar"
-            : "\(badgeCount) Homebrew-Updates verfügbar"
+            ? Localization.text("1 Homebrew-Update verfügbar", language: language)
+            : Localization.text("%lld Homebrew-Updates verfügbar", badgeCount, language: language)
 
         let names = newPackages.map(\.name)
         let body: String
@@ -94,13 +95,18 @@ public enum Policies {
         case 1:
             body = names[0]
         case 2:
-            body = "\(names[0]) und \(names[1])"
+            body = Localization.text("%@ und %@", names[0], names[1], language: language)
         case 3:
-            body = "\(names[0]), \(names[1]) und \(names[2])"
+            body = Localization.text(
+                "%@, %@ und %@", names[0], names[1], names[2], language: language)
         default:
             let rest = names.count - 3
-            let restText = rest == 1 ? "1 weiteres" : "\(rest) weitere"
-            body = "\(names[0]), \(names[1]), \(names[2]) und \(restText)"
+            let restText =
+                rest == 1
+                ? Localization.text("1 weiteres", language: language)
+                : Localization.text("%lld weitere", rest, language: language)
+            body = Localization.text(
+                "%@, %@, %@ und %@", names[0], names[1], names[2], restText, language: language)
         }
         return NotificationText(title: title, body: body)
     }

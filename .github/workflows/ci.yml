@@ -22,7 +22,7 @@ jobs:
 
       - name: Run package tests
         working-directory: Packages/BrewCheck
-        run: swift test
+        run: swift test --build-system swiftbuild
 
       - name: Install XcodeGen
         run: brew install xcodegen

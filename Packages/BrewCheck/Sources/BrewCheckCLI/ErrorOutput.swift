@@ -7,7 +7,7 @@ func printError(_ message: String) {
 
 /// Short German message plus a few technical details, since the CLI has no log file.
 func describe(_ error: BrewCheckError) -> String {
-    var lines = ["Fehler: \(error.userMessage)"]
+    var lines = ["Fehler: \(error.message(in: "de"))"]
     switch error {
     case .commandFailed(let command, let exitCode, let output):
         lines.append("Befehl: \(command.joined(separator: " "))")

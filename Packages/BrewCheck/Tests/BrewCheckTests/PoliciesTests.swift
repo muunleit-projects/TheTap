@@ -138,53 +138,53 @@ import Testing
     // MARK: notificationText
 
     @Test func titleForOneUpdateIsSingular() {
-        let text = Policies.notificationText(newPackages: [pkg("git")], badgeCount: 1)
+        let text = Policies.notificationText(newPackages: [pkg("git")], badgeCount: 1, language: "de")
         #expect(text.title == "1 Homebrew-Update verfügbar")
     }
 
     @Test func titleForSeveralUpdatesIsPlural() {
         let text = Policies.notificationText(
-            newPackages: [pkg("git"), pkg("node")], badgeCount: 2)
+            newPackages: [pkg("git"), pkg("node")], badgeCount: 2, language: "de")
         #expect(text.title == "2 Homebrew-Updates verfügbar")
     }
 
     @Test func titleUsesBadgeCountNotNumberOfNewPackages() {
-        let text = Policies.notificationText(newPackages: [pkg("git")], badgeCount: 3)
+        let text = Policies.notificationText(newPackages: [pkg("git")], badgeCount: 3, language: "de")
         #expect(text.title == "3 Homebrew-Updates verfügbar")
     }
 
     @Test func bodyForOnePackage() {
-        let text = Policies.notificationText(newPackages: [pkg("git")], badgeCount: 1)
+        let text = Policies.notificationText(newPackages: [pkg("git")], badgeCount: 1, language: "de")
         #expect(text.body == "git")
     }
 
     @Test func bodyForTwoPackages() {
         let text = Policies.notificationText(
-            newPackages: [pkg("git"), pkg("node")], badgeCount: 2)
+            newPackages: [pkg("git"), pkg("node")], badgeCount: 2, language: "de")
         #expect(text.body == "git und node")
     }
 
     @Test func bodyForThreePackages() {
         let text = Policies.notificationText(
-            newPackages: [pkg("git"), pkg("node"), pkg("wget")], badgeCount: 3)
+            newPackages: [pkg("git"), pkg("node"), pkg("wget")], badgeCount: 3, language: "de")
         #expect(text.body == "git, node und wget")
     }
 
     @Test func bodyForFourPackagesSaysOneMore() {
         let text = Policies.notificationText(
-            newPackages: [pkg("git"), pkg("node"), pkg("wget"), pkg("zsh")], badgeCount: 4)
+            newPackages: [pkg("git"), pkg("node"), pkg("wget"), pkg("zsh")], badgeCount: 4, language: "de")
         #expect(text.body == "git, node, wget und 1 weiteres")
     }
 
     @Test func bodyForFivePackagesSaysTwoMore() {
         let text = Policies.notificationText(
             newPackages: [pkg("git"), pkg("node"), pkg("wget"), pkg("zsh"), pkg("jq")],
-            badgeCount: 5)
+            badgeCount: 5, language: "de")
         #expect(text.body == "git, node, wget und 2 weitere")
     }
 
     @Test func bodyIsEmptyWithoutNewPackages() {
-        let text = Policies.notificationText(newPackages: [], badgeCount: 2)
+        let text = Policies.notificationText(newPackages: [], badgeCount: 2, language: "de")
         #expect(text.body.isEmpty)
     }
 }

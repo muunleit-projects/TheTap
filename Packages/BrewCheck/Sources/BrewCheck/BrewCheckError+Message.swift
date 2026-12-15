@@ -1,18 +1,27 @@
 extension BrewCheckError {
-    /// Short German description for the user, shared by the CLI and the app.
-    /// Details (command, exit code, output) belong in the log, not here.
-    public var userMessage: String {
+    /// Short description for the user, shared by the CLI and the app, in the
+    /// language of the app. Details (command, exit code, output) belong in the
+    /// log, not here.
+    public var userMessage: String { message(in: nil) }
+
+    /// Like `userMessage`, but in a fixed language ("de" or "en"); `nil` means
+    /// the language of the app.
+    public func message(in language: String?) -> String {
         switch self {
         case .brewNotFound:
-            return "Homebrew nicht gefunden. Erwartet unter /opt/homebrew oder /usr/local."
+            return Localization.text(
+                "Homebrew nicht gefunden. Erwartet unter /opt/homebrew oder /usr/local.",
+                language: language)
         case .timedOut:
-            return "brew hat nicht rechtzeitig geantwortet. Neuer Versuch folgt."
+            return Localization.text(
+                "brew hat nicht rechtzeitig geantwortet. Neuer Versuch folgt.", language: language)
         case .commandFailed:
-            return "brew meldet einen Fehler. Details im Log."
+            return Localization.text("brew meldet einen Fehler. Details im Log.", language: language)
         case .invalidJSON:
-            return "Unerwartete Antwort von brew. Details im Log."
+            return Localization.text(
+                "Unerwartete Antwort von brew. Details im Log.", language: language)
         case .cancelled:
-            return "Die Prüfung wurde abgebrochen."
+            return Localization.text("Die Prüfung wurde abgebrochen.", language: language)
         }
     }
 }

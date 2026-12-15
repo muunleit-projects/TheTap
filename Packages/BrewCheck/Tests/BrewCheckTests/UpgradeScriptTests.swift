@@ -95,7 +95,7 @@ struct UpgradeScriptTests {
     }
 
     @Test func waitsForKeyAtTheEnd() {
-        let script = UpgradeScript.content(brewPath: brew, greedy: true)
+        let script = UpgradeScript.content(brewPath: brew, greedy: true, language: "de")
         #expect(script.hasSuffix("beliebige Taste drücken …\"\n"))
     }
 
@@ -119,7 +119,7 @@ struct UpgradeScriptTests {
     }
 
     @Test func failureReplacesDoneMessage() {
-        let script = UpgradeScript.content(brewPath: brew, greedy: true)
+        let script = UpgradeScript.content(brewPath: brew, greedy: true, language: "de")
         #expect(script.contains("if (( upgrade_status != 0 )); then"))
         #expect(script.contains("brew meldet einen Fehler"))
         #expect(script.contains("Fertig."))
