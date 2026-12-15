@@ -35,7 +35,7 @@ Der Nutzer hat keine Erfahrung mit Swift und Xcode, aber etwas mit Code-Editoren
 - **Fachbegriffe erklären.** Beim ersten Auftreten eines Swift- oder Homebrew-Begriffs ein Satz Erklärung.
 - **Nichts erfinden.** Bei Unsicherheit über eine Apple-API, ein SF-Symbol, ein brew-Flag oder eine Cask-Angabe sagst du das offen und lässt den Nutzer nachprüfen (z. B. mit `brew <befehl> --help` oder `brew audit`), statt zu raten.
 - **Phasen-Abschluss.** Am Ende jeder Phase gehst du die Abnahmekriterien mit dem Nutzer durch; abgehakt wird erst, wenn er sie geprüft hat.
-- **Sprache.** Code, Bezeichner, Kommentare und Commit-Messages auf Englisch; alle Texte, die der Nutzer in der App oder CLI sieht, auf Deutsch; ab Phase 11 hat jeder Text der App zusätzlich eine englische Fassung im String Catalog, die CLI bleibt deutsch. Die `README.md` ist englisch (siehe „Feste Entscheidungen“); die Dateien in `docs/` bleiben deutsch.
+- **Sprache.** Code, Bezeichner, Kommentare und Commit-Messages auf Englisch; alle Texte, die der Nutzer in der App sieht, auf Deutsch und Englisch (String Catalogs, Deutsch ist die Ausgangssprache); die CLI bleibt deutsch. Die `README.md` ist englisch (siehe „Feste Entscheidungen“); die Dateien in `docs/` bleiben deutsch. Neue Texte kommen in beide Sprachen in den passenden Katalog (siehe `SPEC.md`, „Sprachen und Texte“).
 - **Keine Fremdbibliotheken.** Nur Apple-Frameworks und die Swift-Standardbibliothek. XcodeGen ist ein Werkzeug, keine Abhängigkeit der App.
 - **Git.** Nach jedem abgeschlossenen Schritt nennst du die Befehle zum Committen und Pushen samt Commit-Nachricht. Das generierte `TheTap.xcodeproj` und der Ordner `build/` werden nicht eingecheckt. `App/Info.plist` erzeugt XcodeGen ebenfalls; sie wird aber eingecheckt und nur über `project.yml` geändert. Die GitHub-Actions-Prüfung ist eine zusätzliche Kontrolle; ihr Ergebnis meldet der Nutzer, wenn sie rot wird.
 
@@ -48,7 +48,7 @@ Diese Punkte sind mit dem Nutzer abgestimmt und werden nicht ohne Rücksprache g
 - **Entwicklungsumgebung:** Zed ohne KI-Funktionen (entschieden am 04.12.2026, ersetzt VS Code); Xcode ist nur installiert (Compiler, SDK, `xcodebuild`). Die Tasks liegen in `.zed/tasks.json`. _Grund:_ Der Nutzer arbeitet inzwischen mit Zed; alles läuft weiter per Befehl.
 - **Toolchain:** Lokal Xcode 27.2 mit Swift 6.4, in der CI Xcode 26.6 mit Swift 6.3.3. Deshalb `swift-tools-version: 6.0` in `Package.swift` und nur APIs, die es im SDK von Xcode 26 gibt. Maßstab ist die CI: Was dort nicht baut, gilt als Fehler. _Grund:_ Auch die Release-Builds entstehen auf dem GitHub-Runner.
 - **Sprache und UI:** Swift 6 im Sprachmodus 6, SwiftUI; AppKit nur, wo SwiftUI nicht reicht. _Grund:_ Menüleiste, Mitteilungen und Login-Start sind eingebaute macOS-Funktionen.
-- **Sprache der Dokumente:** Nur die `README.md` ist englisch (entschieden am 02.12.2026); die Dateien in `docs/` bleiben deutsch. Die App zeigt bis Phase 11 nur deutsche Texte (danach siehe „Englische Oberfläche“). Die README zitiert Knopfnamen, Meldungen der App und Dialogtexte von macOS unverändert auf Deutsch und erklärt sie in Klammern auf Englisch; diese Übersetzungen sind keine offiziellen englischen macOS-Wortlaute. _Grund:_ Die englischen Wortlaute der macOS-Dialoge sind nicht bekannt, und die Texte der App sind ohnehin deutsch.
+- **Sprache der Dokumente:** Nur die `README.md` ist englisch (entschieden am 02.12.2026); die Dateien in `docs/` bleiben deutsch. Die App zeigt ihre Texte auf Deutsch oder Englisch (siehe „Englische Oberfläche“); die README zitiert seit dem 15.12.2026 die englischen Texte der App direkt. Die README zitiert Knopfnamen, Meldungen der App und Dialogtexte von macOS unverändert auf Deutsch und erklärt sie in Klammern auf Englisch; diese Übersetzungen sind keine offiziellen englischen macOS-Wortlaute. _Grund:_ Die englischen Wortlaute der macOS-Dialoge sind nicht bekannt, und die Texte der App sind ohnehin deutsch.
 - **Form:** Menüleisten-App ohne Dock-Icon: `MenuBarExtra` mit Stil `.window`, `LSUIElement = YES`. _Grund:_ Ein Panel mit scrollbarer Paketliste und Knöpfen statt eines schlichten Menüs.
 - **Prüfung:** `brew update`, danach `brew outdated --json=v2 --greedy`. _Grund:_ Wie das Vorbild; `--greedy` erfasst auch Casks mit eigenem Updater.
 - **Standardwerte:** Prüfintervall alle 6 Stunden, „Casks mit eigenem Updater einbeziehen“ (`--greedy`) an (bestätigt am 24.11.2026). _Grund:_ Eine Woche Alltag (28.10. bis 08.11.2026) ohne Auffälligkeiten; beide Werte lassen sich in den Einstellungen ändern.
@@ -85,7 +85,7 @@ brewcheck-cli ────────┘
 TheTap.app ──.command-Skript──► Terminal: brew upgrade ──thetap://recheck──► TheTap.app
 ```
 
-- **BrewCheck** (Swift Package, Bibliothek): brew finden, Befehle mit Timeout ausführen, JSON parsen, den Text des Upgrade-Skripts erzeugen, deutsche Fehlertexte, dazu reine Entscheidungsregeln (`Policies`).
+- **BrewCheck** (Swift Package, Bibliothek): brew finden, Befehle mit Timeout ausführen, JSON parsen, den Text des Upgrade-Skripts erzeugen, Texte für Fehler, Mitteilung und Terminal auf Deutsch und Englisch (Katalog `Resources/Localizable.xcstrings`), dazu reine Entscheidungsregeln (`Policies`).
 - **brewcheck-cli** (Swift Package, ausführbar): ruft BrewCheck auf und gibt die Liste im Terminal aus. Nur zum Testen.
 - **TheTap** (App-Target): Menüleiste, Zustand, Netzwerkstatus, Zeitplan, Mitteilungen, Upgrade-Start, Einstellungen, Logdatei.
 
@@ -97,7 +97,7 @@ TheTap/                          # Repo-Wurzel
 ├── Packages/BrewCheck/
 │   ├── Package.swift
 │   ├── Sources/
-│   │   ├── BrewCheck/           # Bibliothek
+│   │   ├── BrewCheck/           # Bibliothek, mit Resources/Localizable.xcstrings
 │   │   └── BrewCheckCLI/        # ausführbares Produkt "brewcheck-cli"
 │   └── Tests/BrewCheckTests/
 │       └── Fixtures/            # JSON-Beispiele, real.json aus echtem brew
@@ -111,6 +111,7 @@ TheTap/                          # Repo-Wurzel
 │   ├── UpgradeLauncher.swift    # .command-Skript ins Terminal
 │   ├── LogFile.swift            # ~/Library/Logs/TheTap/thetap.log
 │   ├── Views/                   # MenuBarLabel, PanelView, PackageListView, SettingsView
+│   ├── Localizable.xcstrings    # Texte der App, Deutsch und Englisch
 │   ├── Info.plist               # von XcodeGen erzeugt, eingecheckt
 │   └── Assets.xcassets/         # App-Icon, erzeugt aus design/
 ├── design/AppIcon-1024.png      # Master des App-Icons
