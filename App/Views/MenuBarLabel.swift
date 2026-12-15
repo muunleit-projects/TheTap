@@ -9,7 +9,7 @@ struct MenuBarLabel: View {
         HStack(spacing: 4) {
             Image(systemName: iconName)
             if state.phase == .updatesAvailable {
-                Text("\(state.badgeCount)")
+                Text(verbatim: "\(state.badgeCount)")
             }
         }
     }

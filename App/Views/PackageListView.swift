@@ -63,7 +63,7 @@ private struct PackageRow: View {
             Text(package.name)
                 .lineLimit(1)
             Spacer(minLength: 8)
-            Text("\(package.installedVersions.joined(separator: ", ")) → \(package.currentVersion)")
+            Text(verbatim: "\(package.installedVersions.joined(separator: ", ")) → \(package.currentVersion)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

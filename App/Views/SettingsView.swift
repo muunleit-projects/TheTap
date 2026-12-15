@@ -19,19 +19,19 @@ struct SettingsView: View {
         subsystem: "io.github.muunleit-projects.thetap", category: "settings")
 
     private static let intervals: [(label: String, seconds: Double)] = [
-        ("Jede Stunde", 3600),
-        ("Alle 3 Stunden", 10800),
-        ("Alle 6 Stunden (Standard)", 21600),
-        ("Alle 12 Stunden", 43200),
-        ("Einmal täglich", 86400),
+        (String(localized: "Jede Stunde"), 3600),
+        (String(localized: "Alle 3 Stunden"), 10800),
+        (String(localized: "Alle 6 Stunden (Standard)"), 21600),
+        (String(localized: "Alle 12 Stunden"), 43200),
+        (String(localized: "Einmal täglich"), 86400),
     ]
 
     /// Label for an interval outside the list (e.g. 180 s set with `defaults write`).
     private static func customLabel(for seconds: Double) -> String {
         if seconds < 60 {
-            return "Eigener Wert (\(Int(seconds)) s)"
+            return String(localized: "Eigener Wert (\(Int(seconds)) s)")
         }
-        return "Eigener Wert (\(Int((seconds / 60).rounded())) Min.)"
+        return String(localized: "Eigener Wert (\(Int((seconds / 60).rounded())) Min.)")
     }
 
     /// "1.0.1 (Build 12)", read from the Info.plist of the running app.
@@ -154,8 +154,8 @@ struct SettingsView: View {
             logger.error(
                 "Launch at login failed: \(error.localizedDescription, privacy: .public)")
             loginError = enabled
-                ? "Anmelden-Start konnte nicht eingeschaltet werden: \(error.localizedDescription)"
-                : "Anmelden-Start konnte nicht ausgeschaltet werden: \(error.localizedDescription)"
+                ? String(localized: "Anmelden-Start konnte nicht eingeschaltet werden: \(error.localizedDescription)")
+                : String(localized: "Anmelden-Start konnte nicht ausgeschaltet werden: \(error.localizedDescription)")
         }
         refreshLoginStatus()
         logger.notice("Login item status: \(String(describing: loginStatus), privacy: .public)")

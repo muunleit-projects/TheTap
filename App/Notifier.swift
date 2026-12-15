@@ -41,7 +41,7 @@ final class Notifier {
     func registerCategories() {
         let upgrade = UNNotificationAction(
             identifier: Self.upgradeActionIdentifier,
-            title: "Alles aktualisieren",
+            title: String(localized: "Alles aktualisieren"),
             options: [])
         let category = UNNotificationCategory(
             identifier: Self.categoryIdentifier,

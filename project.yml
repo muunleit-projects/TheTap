@@ -1,6 +1,7 @@
 name: TheTap
 
 options:
+  developmentLanguage: de
   deploymentTarget:
     macOS: "26.0"
 
@@ -42,3 +43,4 @@ targets:
         CODE_SIGN_IDENTITY: "-"
         DEVELOPMENT_TEAM: ""
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_EMIT_LOC_STRINGS: YES

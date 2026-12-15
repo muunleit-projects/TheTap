@@ -8,13 +8,13 @@ enum UpgradeLaunchError: Error, CustomStringConvertible {
     case cannotWriteScript(path: String, reason: String)
     case cannotOpenScript(path: String)
 
-    /// Short German text for the user interface.
+    /// Short text for the user interface.
     var userMessage: String {
         switch self {
         case .cannotWriteScript:
-            return "Upgrade-Skript konnte nicht angelegt werden."
+            return String(localized: "Upgrade-Skript konnte nicht angelegt werden.")
         case .cannotOpenScript:
-            return "Terminal konnte nicht geöffnet werden."
+            return String(localized: "Terminal konnte nicht geöffnet werden.")
         }
     }
 

@@ -34,7 +34,8 @@ final class LogFile {
     }
 
     /// Hint for the user when there is neither a log file nor a log folder.
-    nonisolated static let missingHint = "Noch kein Log vorhanden. Es entsteht beim ersten Fehler."
+    nonisolated static let missingHint = String(
+        localized: "Noch kein Log vorhanden. Es entsteht beim ersten Fehler.")
 
     /// Opens the log file (in Konsole), or selects it in Finder if `revealInFinder`.
     /// If the file does not exist yet, opens its folder instead. If neither exists

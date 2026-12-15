@@ -65,24 +65,29 @@ final class AppState {
     /// Hint for the panel when the last upgrade ended with an error.
     var upgradeFailureMessage: String? {
         guard let code = machine.lastUpgradeFailureCode else { return nil }
-        return "brew meldet beim Upgrade einen Fehler (Exit-Code \(code)). Details im Terminal-Fenster und im Log."
+        return String(
+            localized:
+                "brew meldet beim Upgrade einen Fehler (Exit-Code \(String(code))). Details im Terminal-Fenster und im Log."
+        )
     }
 
     /// Header text of the panel.
     var statusText: String {
         switch phase {
         case .notChecked:
-            return "Noch nicht geprüft"
+            return String(localized: "Noch nicht geprüft")
         case .checking:
-            return "Prüfe auf Updates …"
+            return String(localized: "Prüfe auf Updates …")
         case .upToDate:
-            return "Alles aktuell"
+            return String(localized: "Alles aktuell")
         case .updatesAvailable:
-            return badgeCount == 1 ? "1 Update verfügbar" : "\(badgeCount) Updates verfügbar"
+            return badgeCount == 1
+                ? String(localized: "1 Update verfügbar")
+                : String(localized: "\(badgeCount) Updates verfügbar")
         case .offline:
-            return "Offline – Prüfung folgt, sobald das Netz da ist"
+            return String(localized: "Offline – Prüfung folgt, sobald das Netz da ist")
         case .failed:
-            return machine.lastErrorMessage ?? "Prüfung fehlgeschlagen"
+            return machine.lastErrorMessage ?? String(localized: "Prüfung fehlgeschlagen")
         }
     }
 

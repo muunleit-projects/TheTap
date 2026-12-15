@@ -26,7 +26,8 @@ struct PanelView: View {
             Button {
                 state.startUpgrade()
             } label: {
-                Text(state.upgradeRunning ? "Upgrade läuft im Terminal …" : "Alles aktualisieren")
+                (state.upgradeRunning
+                    ? Text("Upgrade läuft im Terminal …") : Text("Alles aktualisieren"))
                     .frame(maxWidth: .infinity)
             }
             .disabled(!state.canUpgrade)
@@ -78,7 +79,8 @@ struct PanelView: View {
 
     private static func relativeText(for date: Date, now: Date) -> String {
         let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: "de_DE")
+        // The language of the app, so it matches the other texts.
+        formatter.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "de")
         formatter.unitsStyle = .short
         return formatter.localizedString(for: date, relativeTo: now)
     }
