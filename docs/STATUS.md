@@ -4,7 +4,7 @@ Stand: 16.12.2026
 
 ## Aktuelle Phase
 
-Keine. Phase 11 ist abgenommen; am 16.12.2026 kam als Nachtrag Englisch als Rückfallsprache dazu (Version 1.2.1, veröffentlicht und im Alltag). Weitere Phasen sind nicht geplant.
+Phase 12 – Entwicklerkomfort (siehe `PLAN.md`), Schritt 1. Version 1.2.1 ist veröffentlicht.
 
 ## Umgebung
 
@@ -38,4 +38,4 @@ Mit Verweis, wo ein Punkt erledigt wird. Punkte ohne Verweis gehören zu keiner 
 
 ## Nächster Schritt
 
-Phase „Entwicklerkomfort“ planen (in `PLAN.md` unter „Geplante Phasen“): eigene Kennung und eigenes URL-Schema für die Debug-App, brew-Attrappe als Skript im Repo, gelungene Upgrades ins Log. Release `v1.3.0`.
+Phase 12, Schritt 1: eigene Kennung für Debug-Builds.

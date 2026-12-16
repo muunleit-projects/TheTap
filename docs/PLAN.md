@@ -160,7 +160,26 @@ Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berü
 
 ### Geplante Phasen
 
-Derzeit keine. Neue Phasen plant der Nutzer mit der KI.
+Geplant am 16.12.2026 nach der Durchsicht der offenen Probleme. Die Phase endet mit einem Release über den Tap.
+
+#### Phase 12 – Entwicklerkomfort (Release `v1.3.0`)
+
+Handproben mit der Debug-App sollen laufen, ohne die installierte TheTap zu stören. Heute teilen sich beide Bundle-ID, URL-Schema, Einstellungen und Logdatei: Die URL aus dem Upgrade-Skript startet die Kopie in `/Applications`, `scripts/run.sh` beendet jede laufende TheTap, und die brew-Attrappe wird für jede Probe neu geschrieben.
+
+1. **Eigene Kennung für Debug-Builds:** In der Konfiguration `Debug` Bundle-ID `io.github.muunleit-projects.thetap.debug`, URL-Schema `thetap-debug`, Name „TheTap Debug“ und Logordner `~/Library/Logs/TheTap Debug/`. Release bleibt unverändert. Die App liest ihr Schema aus der eigenen `Info.plist`; `UpgradeScript` bekommt es als Parameter, der Logger-Subsystem-Name folgt der Bundle-ID.
+2. **`scripts/run.sh`** beendet nur noch die Debug-App, nicht die installierte TheTap; Optionen für die Sprache (`--lang en`) und die Attrappe (`--fake`).
+3. **brew-Attrappe im Repo:** `scripts/fake-brew.sh` legt `~/thetap-fake/brew` an und schaltet die Fälle um (Anzahl Pakete, `brew update` scheitert, `brew upgrade` scheitert oder gelingt); `scripts/fake-brew.sh clean` räumt auf.
+4. **Gelungene Upgrades ins Log:** `thetap.log` bekommt „Upgrade finished“, wie heute schon „Upgrade failed“.
+5. **Aufräumen:** `scripts/install.sh` löschen (seit Phase 7b nicht mehr benutzt).
+6. **Dokumente:** `SPEC.md` (Handproben mit den neuen Skripten), README (Abschnitt für Entwickler), `.zed/tasks.json` falls nötig.
+7. **Release `v1.3.0`.**
+
+Abnahmekriterien:
+
+- [ ] Debug-App und installierte TheTap laufen gleichzeitig; „Alles aktualisieren“ in der Debug-App (mit Attrappe) meldet sich per `thetap-debug://` bei der Debug-App zurück, die installierte bleibt unberührt.
+- [ ] Ein gelungenes und ein gescheitertes Upgrade stehen im Log der Debug-App.
+- [ ] Die Release-App hat weiter Bundle-ID `io.github.muunleit-projects.thetap` und Schema `thetap`; das Update über den Tap läuft wie bisher.
+- [ ] `swift test` ist lokal und in der CI grün.
 
 ## Offene Punkte
 
