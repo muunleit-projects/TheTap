@@ -1,10 +1,10 @@
 # TheTap – Status
 
-Stand: 15.12.2026
+Stand: 16.12.2026
 
 ## Aktuelle Phase
 
-Phase 11 – Englische Oberfläche (siehe `PLAN.md`). Die Schritte 1 bis 6 sind erledigt (Erprobung, Aufbau, Texte der App, Texte aus BrewCheck, Tests, Dokumente); offen sind die Abnahme von Hand und Schritt 7 (Release `v1.2.0`). Version 1.1.0 ist veröffentlicht.
+Phase 11 – Englische Oberfläche (siehe `PLAN.md`). Die Schritte 1 bis 6 und die Abnahme von Hand auf Englisch sind erledigt; offen ist Schritt 7 (Release `v1.2.0`). Version 1.1.0 ist veröffentlicht.
 
 ## Umgebung
 
@@ -20,6 +20,7 @@ Phase 11 – Englische Oberfläche (siehe `PLAN.md`). Die Schritte 1 bis 6 sind 
 
 ## Zuletzt erledigt
 
+- 16.12.2026, Phase 11, Abnahme von Hand: orangener Hinweis nach gescheitertem und gelungenem Upgrade, Zustände „Fehler“ und „Offline“ auf Englisch geprüft, ohne deutschen Text (Ergebnis in `SPEC.md`, „Englische Oberfläche“). Attrappe gelöscht, installierte TheTap läuft wieder.
 - 15.12.2026, Phase 11, Schritte 3 bis 6: Texte der App im Katalog `App/Localizable.xcstrings` (`edf2a75`), Texte aus BrewCheck mit `Localization.swift`, `message(in:)` und `language:` (`4636e05`, CI jetzt mit `--build-system swiftbuild`), `LocalizationTests` (`209b124`), README, `SPEC.md` („Sprachen und Texte“, „Erprobtes Verhalten“) und `PLAN.md` auf den neuen Stand gebracht. App auf Englisch und englischer Fehlertext von Hand geprüft, CI jeweils grün.
 - 14.12.2026, Phase 11, Schritte 1 und 2: String Catalogs mit Wegwerf-Package, Mini-App und dem Branch `probe/catalog` erprobt (wieder gelöscht); Ergebnis in `SPEC.md` (`079df79`, CI grün). Aufbau entschieden (`PLAN.md`, „Feste Entscheidungen“).
 - 14.12.2026, Phase 10 abgenommen, Release `v1.1.0`: `CheckStateMachine` und `AppState` darauf umgestellt (`9804f9e`, `694a8e9`), „Log öffnen“ ohne Logdatei (`de635b8`), Prüfung nach Umschalten von „Casks mit eigenem Updater“ (`75e65dc`), Version und „Eigener Wert“ in den Einstellungen (`390f6dd`), „Nur dieses aktualisieren“ im Kontextmenü (`7e0f66b`), README und `SPEC.md` (`36491e4`), Version 1.1.0 (`f212636`). Release-Lauf grün (Cask-Commit `thetap 1.1.0` im Tap), `gh attestation verify` meldet Erfolg. Update 1.0.1 → 1.1.0 über „Alles aktualisieren“ ohne Rückfrage von macOS. Einzel-Upgrade mit einer Formula und einem Cask von Hand geprüft. Ergebnisse in `SPEC.md`, „Erprobtes Verhalten“.
@@ -48,6 +49,4 @@ Mit Verweis, wo ein Punkt erledigt wird. Punkte ohne Verweis gehören zu keiner 
 
 ## Nächster Schritt
 
-Phase 11, Abnahme von Hand: Mitteilung und Terminal-Fenster auf Englisch (mit der brew-Attrappe aus `SPEC.md`, „Handproben“), alle Zustände auf Englisch durchgehen. Danach Schritt 7: Release `v1.2.0` nach `RELEASE.md` und Phase 11 in `PLAN.md` unter „Abgeschlossene Phasen“ eintragen.
-
-Im neuen Chat hochladen: `PLAN.md`, `STATUS.md`, `SPEC.md`, für den Release zusätzlich `RELEASE.md`. Den Code holt Claude aus dem Repo; klappt das nicht, das Repo als ZIP hochladen.
+Phase 11, Schritt 7: Release `v1.2.0` nach `RELEASE.md` (`MARKETING_VERSION` auf `1.2.0`, Commit `Bump version to 1.2.0`, Tag `v1.2.0`). Danach das Update auf 1.2.0 über „Alles aktualisieren“ einspielen und prüfen, dass die Alltagskopie auf Deutsch alles wie bisher zeigt (letzter Teil des ersten Abnahmekriteriums). Dann Phase 11 in `PLAN.md` unter „Abgeschlossene Phasen“ eintragen und `STATUS.md` kürzen. Außerdem die „Arbeitsregeln für die KI“ in `PLAN.md` an Claude Code anpassen (seit 15.12.2026: Claude arbeitet direkt im Repo auf dem Mac und führt Befehle selbst aus).

@@ -336,7 +336,8 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 - Der Build der App enthält im Bundle `BrewCheck_BrewCheck.bundle` die Ordner `de.lproj` und `en.lproj`.
 - Abgleich des App-Katalogs mit `xcstringstool sync` und den `.stringsdata` aus dem Build: keine neuen und keine veralteten Einträge (Befehl unter „Sprachen und Texte“).
 - 130 Tests in 9 Suites grün, lokal mit Xcode 27.2 und in der CI mit Xcode 26.6 (`--build-system swiftbuild`).
-- Mitteilung und Terminal-Fenster auf Englisch: bisher nur durch Tests geprüft.
+- Mitteilung und Terminal-Fenster auf Englisch (15.12.2026, Debug-App mit `-AppleLanguages '(en)'` und brew-Attrappe): Mitteilung samt Knopf „Update All“, Panel, Kontextmenü, Einstellungen, Terminal-Fenster mit Fehlerzeile (Exit-Code 3) und mit „Done …“, orangener Hinweis und „Open Log“ englisch. Die URL aus dem Skript startete jedes Mal die Kopie in `/Applications` (siehe „Zustellung von `thetap://`“); sie wurde beendet und die URL mit `open -a` an die Debug-App geschickt. Weil beide Kopien `notifiedPackages` teilen, meldete die Debug-App danach den Test-Cask erneut; das ist eine Folge des Tests.
+- Alle Zustände auf Englisch (16.12.2026, gleicher Aufbau): Nach einem gescheiterten Upgrade erschien der orangene Hinweis englisch, nach einem erfolgreichen war er weg. „Fehler“ (Attrappe mit Datei `fail`, `brew update` endet mit 1): Warndreieck, englische Fehlermeldung, „Open Log“, im Log „Check failed“. „Offline“ (WLAN aus, „Check Now“): Das Panel zeigt „Offline“. Nirgends deutscher Text. Gelungene Upgrades schreibt die App nicht ins Log.
 - Ungeprüft: die Sprache der App, wenn weder Deutsch noch Englisch in der Sprachliste von macOS steht.
 
 **Handproben**
