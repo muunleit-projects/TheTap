@@ -285,6 +285,7 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 - Kontextmenü während einer Prüfung (16.12.2026, von Hand): „Nur dieses aktualisieren“ ist grau, solange eine Prüfung läuft.
 
 - „Attest“ in `release.yml`: Scheitert gelegentlich an Fehlern auf der Seite von GitHub oder Sigstore (bei `v1.0.1` HTTP 500 vom Transparenzlog), nicht an TheTap. Ein Neustart des Laufs („Re-run failed jobs“) läuft dann durch (Erfahrung des Nutzers, Stand 16.12.2026).
+- CI ohne Runner: Ist kein macOS-Runner frei, bricht GitHub den Job nach etwa 15 Minuten ab („The job was not acquired by Runner of type hosted“). Ein Neustart des Laufs genügt (16.12.2026, Commit `08a3cfb`).
 
 **brew**
 
@@ -355,6 +356,7 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 - Alle Zustände auf Englisch (16.12.2026, gleicher Aufbau): Nach einem gescheiterten Upgrade erschien der orangene Hinweis englisch, nach einem erfolgreichen war er weg. „Fehler“ (Attrappe mit Datei `fail`, `brew update` endet mit 1): Warndreieck, englische Fehlermeldung, „Open Log“, im Log „Check failed“. „Offline“ (WLAN aus, „Check Now“): Das Panel zeigt „Offline“. Nirgends deutscher Text. Gelungene Upgrades schreibt die App nicht ins Log.
 - Update 1.1.0 → 1.2.0 über „Alles aktualisieren“ (16.12.2026, Mac auf Deutsch): Danach läuft 1.2.0, alle Texte deutsch wie bisher.
 - Update 1.2.0 → 1.2.1 (Englisch als Rückfallsprache) über „Alles aktualisieren“ (16.12.2026, Mac auf Deutsch): Danach läuft 1.2.1, alle Texte deutsch wie bisher.
+- Update 1.2.1 → 1.3.0 (eigene Kennung für Debug-Builds) über „Alles aktualisieren“ (16.12.2026): Danach läuft 1.3.0, alle Texte deutsch. Die installierte App behält Bundle-ID `io.github.muunleit-projects.thetap`, Schema `thetap` und Logordner `~/Library/Logs/TheTap/`; dort steht jetzt „Upgrade finished“.
 - Fremde Sprache (16.12.2026, Debug-App mit `-AppleLanguages '(fr)'`): Mit der Entwicklungssprache `de` zeigte die App Deutsch, weil macOS auf `CFBundleDevelopmentRegion` zurückfällt. Mit `developmentLanguage: en` und `defaultLocalization: "en"` (die Kataloge weiter mit `sourceLanguage: de`) zeigt sie Englisch, auch die Fehlermeldung aus BrewCheck; mit `(de)` alles deutsch, mit `(en)` alles englisch (Prüfung mit scheiterndem `brew update` per Attrappe). `swift build`, `swift test` und `scripts/build.sh` laufen ohne neue Warnungen; beide Bundles haben `CFBundleDevelopmentRegion = en` und weiter `de.lproj` und `en.lproj`.
 
 **Handproben**

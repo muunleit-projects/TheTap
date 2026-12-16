@@ -4,7 +4,7 @@
 
 ## Zweck und Kontext
 
-TheTap ist eine Menüleisten-App für macOS, die regelmäßig prüft, welche Homebrew-Pakete veraltet sind, darüber per Mitteilung informiert und auf Klick alle Upgrades im Terminal startet. Sie ist in erster Linie für den Eigengebrauch gedacht; andere laden die fertig gebaute App von GitHub herunter (Phase 7a), oder installieren sie über einen eigenen Homebrew-Tap (Phase 8). Seit Version 1.0.0 (Phasen 0 bis 8) läuft sie im Alltag, seit Version 1.0.1 (Phase 9) sind Tap und Release abgesichert, seit Version 1.1.0 (Phase 10) kann sie einzelne Pakete aktualisieren, seit Version 1.2.0 (Phase 11) zeigt sie ihre Texte auf Deutsch oder Englisch.
+TheTap ist eine Menüleisten-App für macOS, die regelmäßig prüft, welche Homebrew-Pakete veraltet sind, darüber per Mitteilung informiert und auf Klick alle Upgrades im Terminal startet. Sie ist in erster Linie für den Eigengebrauch gedacht; andere laden die fertig gebaute App von GitHub herunter (Phase 7a), oder installieren sie über einen eigenen Homebrew-Tap (Phase 8). Seit Version 1.0.0 (Phasen 0 bis 8) läuft sie im Alltag, seit Version 1.0.1 (Phase 9) sind Tap und Release abgesichert, seit Version 1.1.0 (Phase 10) kann sie einzelne Pakete aktualisieren, seit Version 1.2.0 (Phase 11) zeigt sie ihre Texte auf Deutsch oder Englisch, seit Version 1.3.0 (Phase 12) läuft ein Debug-Build neben der installierten App.
 
 Vorbild ist [muunleit-projects/show_updates](https://github.com/muunleit-projects/show_updates): eine Go-App mit Fyne-Fenster, die beim Login `brew update` und `brew outdated` ausführt. TheTap baut die Idee in Swift neu und ersetzt das Fenster durch ein Icon in der Menüleiste, das selbstständig prüft.
 
@@ -156,31 +156,13 @@ Jede Phase endet mit einem lauffähigen Stand und Kriterien, die der Nutzer selb
 | 9 – Pflege und Absicherung                  | Tap-README, Lizenz und CI, Actions auf SHAs, Dependabot, `check-version.sh` und Bescheinigung in `release.yml`, Ergebnis des Upgrades, Zed statt VS Code, Release `v1.0.1` über den Tap | 11.12.2026 | `1462d42`      |
 | 10 – Feinschliff und Einzel-Upgrade         | `CheckStateMachine` in BrewCheck, „Log öffnen“ ohne Logdatei, Prüfung nach Umschalten von „Casks mit eigenem Updater“, Version und eigenes Intervall in den Einstellungen, „Nur dieses aktualisieren“, Release `v1.1.0` über den Tap | 14.12.2026 | `f212636`      |
 | 11 – Englische Oberfläche                   | String Catalogs in `App/` und BrewCheck (Deutsch und Englisch), `Localization.swift`, `LocalizationTests`, CI mit `--build-system swiftbuild`, README mit englischen Texten der App, Release `v1.2.0` über den Tap | 16.12.2026 | `b627d81`      |
+| 12 – Entwicklerkomfort                      | Eigene Kennung für Debug-Builds (Bundle-ID, URL-Schema, Name, Logordner), `AppIdentity.swift`, `fake-brew.sh`, `run.sh` mit `--lang`/`--fake`, „Upgrade finished“ im Log, `install.sh` gelöscht, Release `v1.3.0` über den Tap | 16.12.2026 | `2f94309`      |
 
-Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026, vor dem 24.11.2026, vor dem 02.12.2026, vor dem 11.12.2026, vor dem 14.12.2026 und vor dem 16.12.2026). Was der Update-Test ergeben hat, steht in `SPEC.md` unter „Erprobtes Verhalten“ und in der README unter „Updating“.
+Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026, vor dem 24.11.2026, vor dem 02.12.2026, vor dem 11.12.2026, vor dem 14.12.2026 und zwei Fassungen vom 16.12.2026). Was der Update-Test ergeben hat, steht in `SPEC.md` unter „Erprobtes Verhalten“ und in der README unter „Updating“.
 
 ### Geplante Phasen
 
-Geplant am 16.12.2026 nach der Durchsicht der offenen Probleme. Die Phase endet mit einem Release über den Tap.
-
-#### Phase 12 – Entwicklerkomfort (Release `v1.3.0`)
-
-Handproben mit der Debug-App sollen laufen, ohne die installierte TheTap zu stören. Heute teilen sich beide Bundle-ID, URL-Schema, Einstellungen und Logdatei: Die URL aus dem Upgrade-Skript startet die Kopie in `/Applications`, `scripts/run.sh` beendet jede laufende TheTap, und die brew-Attrappe wird für jede Probe neu geschrieben.
-
-1. **Eigene Kennung für Debug-Builds:** In der Konfiguration `Debug` Bundle-ID `io.github.muunleit-projects.thetap.debug`, URL-Schema `thetap-debug`, Name „TheTap Debug“ und Logordner `~/Library/Logs/TheTap Debug/`. Release bleibt unverändert. Die App liest ihr Schema aus der eigenen `Info.plist`; `UpgradeScript` bekommt es als Parameter, der Logger-Subsystem-Name folgt der Bundle-ID.
-2. **`scripts/run.sh`** beendet nur noch die Debug-App, nicht die installierte TheTap; Optionen für die Sprache (`--lang en`) und die Attrappe (`--fake`).
-3. **brew-Attrappe im Repo:** `scripts/fake-brew.sh` legt `~/thetap-fake/brew` an und schaltet die Fälle um (Anzahl Pakete, `brew update` scheitert, `brew upgrade` scheitert oder gelingt); `scripts/fake-brew.sh clean` räumt auf.
-4. **Gelungene Upgrades ins Log:** `thetap.log` bekommt „Upgrade finished“, wie heute schon „Upgrade failed“.
-5. **Aufräumen:** `scripts/install.sh` löschen (seit Phase 7b nicht mehr benutzt).
-6. **Dokumente:** `SPEC.md` (Handproben mit den neuen Skripten), README (Abschnitt für Entwickler), `.zed/tasks.json` falls nötig.
-7. **Release `v1.3.0`.**
-
-Abnahmekriterien:
-
-- [ ] Debug-App und installierte TheTap laufen gleichzeitig; „Alles aktualisieren“ in der Debug-App (mit Attrappe) meldet sich per `thetap-debug://` bei der Debug-App zurück, die installierte bleibt unberührt.
-- [ ] Ein gelungenes und ein gescheitertes Upgrade stehen im Log der Debug-App.
-- [ ] Die Release-App hat weiter Bundle-ID `io.github.muunleit-projects.thetap` und Schema `thetap`; das Update über den Tap läuft wie bisher.
-- [ ] `swift test` ist lokal und in der CI grün.
+Derzeit keine. Mögliche nächste Schritte stehen in `STATUS.md` unter „Offene Probleme“.
 
 ## Offene Punkte
 
