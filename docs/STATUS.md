@@ -20,6 +20,7 @@ Keine. Phase 11 ist abgenommen; am 16.12.2026 kam als Nachtrag Englisch als Rüc
 
 ## Zuletzt erledigt
 
+- 16.12.2026: Intel-Code unter Rosetta gestartet, `brew uninstall --zap` mit Neuinstallation geprüft, leeren Ordner `probe/` gelöscht (Ergebnisse in `SPEC.md`).
 - 16.12.2026, Release `v1.2.1`: Englisch als Rückfallsprache (`c0168a0`), Version 1.2.1 (`b2b0c4a`). Release-Lauf grün (Cask-Commit `thetap 1.2.1` im Tap), `gh attestation verify` meldet Erfolg. Update 1.2.0 → 1.2.1 über „Alles aktualisieren“, danach alles deutsch wie bisher.
 - 16.12.2026: Offene Probleme durchgesehen (URL-Zustellung, „Attest“, Kontextmenü, Warnungen, Kindprozesse, Scroll-Grenze geklärt; Ergebnisse in `SPEC.md`).
 - 16.12.2026, Phase 11 abgenommen, Release `v1.2.0`; `PLAN.md` mit Arbeitsregeln für Claude Code.
@@ -30,11 +31,11 @@ Mit Verweis, wo ein Punkt erledigt wird. Punkte ohne Verweis gehören zu keiner 
 
 - Ob `brew install` mit vollem Namen allein als Vertrauen für den Tap genügt, ist ungeprüft. Die README nennt deshalb `brew trust` vor der Installation.
 - Ob die Freigabe in „Datenschutz & Sicherheit“ bei einem Update der **heruntergeladenen ZIP** erneut nötig ist, ist nicht geprüft (über brew war sie es nicht).
-- `brew uninstall --zap --cask thetap` steht in der README, wurde aber nie ausgeführt. `brew upgrade --cask thetap` lief am 16.12.2026 mit 1.2.0 (Exit-Code 0, „Not upgrading thetap, the latest version is already installed“); ein echtes Update mit diesem Befehl steht noch aus, etwa beim nächsten Release.
+- `brew upgrade --cask thetap` lief am 16.12.2026 mit 1.2.0 (Exit-Code 0, „Not upgrading thetap, the latest version is already installed“); ein echtes Update mit diesem Befehl steht noch aus, etwa beim nächsten Release.
 - Nicht von Hand getestet: Fehlerpfade von `UpgradeLauncher`, Fehler von `register()`/`unregister()`, der Zustand `.requiresApproval` beim Login-Start, der Rückfall auf `x-apple.systempreferences:`.
-- Intel: Die Release-Kopie enthält `x86_64`, wurde aber nie auf einem Intel-Mac gestartet.
+- Intel: Der Intel-Code läuft unter Rosetta (siehe `SPEC.md`); auf einem echten Intel-Mac mit brew unter `/usr/local` nie gestartet.
 - Offene Entscheidungen: siehe `PLAN.md`, „Offene Punkte“.
 
 ## Nächster Schritt
 
-Keine Phase offen. Der Nutzer entscheidet, ob eine neue Phase geplant wird (z. B. aus den offenen Problemen oben) oder ob die App erst einmal im Alltag läuft.
+Phase „Entwicklerkomfort“ planen (in `PLAN.md` unter „Geplante Phasen“): eigene Kennung und eigenes URL-Schema für die Debug-App, brew-Attrappe als Skript im Repo, gelungene Upgrades ins Log. Release `v1.3.0`.

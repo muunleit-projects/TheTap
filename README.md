@@ -84,11 +84,11 @@ brew install --cask muunleit-projects/tap/thetap
 - **`brew trust`:** Homebrew loads packages from third-party taps only after you have explicitly trusted them. The second command trusts exactly this one cask. Whether `brew install` with the full name alone would be enough has not been tested, so the trust step stays in.
 - **Approval in macOS:** The app installed this way is also signed ad hoc and not notarized, so macOS blocks it on first launch, just like a downloaded copy. Follow [First launch: approval in macOS](#first-launch-approval-in-macos).
 - **Updating:** If a newer version appears in the tap, `thetap` shows up in TheTap's package list, and **Update All** updates it. In Terminal, `brew upgrade --cask thetap` does the same. The test of such an update is described under [Updating](#updating).
-- **Uninstalling:** `brew uninstall --cask thetap` removes the app. With `--zap` the settings and the log file are removed as well: `brew uninstall --zap --cask thetap`.
+- **Uninstalling:** `brew uninstall --cask thetap` removes the app. With `--zap` the settings and the log file are removed as well (brew moves them to the Trash): `brew uninstall --zap --cask thetap`. After a reinstall, macOS asks for approval again.
 
 ## Download and install
 
-Ready-built versions are available under [Releases](https://github.com/muunleit-projects/TheTap/releases). They contain code for Apple silicon and Intel; so far only Apple silicon has been tested. Pre-releases are marked as „Pre-release“ there.
+Ready-built versions are available under [Releases](https://github.com/muunleit-projects/TheTap/releases). They contain code for Apple silicon and Intel; so far only Apple silicon has been tested (the Intel code once under Rosetta). Pre-releases are marked as „Pre-release“ there.
 
 1. Download the latest `TheTap-….zip` file.
 2. Double-click the ZIP in Finder. `TheTap.app` appears next to it.

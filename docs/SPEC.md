@@ -304,6 +304,11 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 
 - Der Release-Workflow hat den Cask selbst aktualisiert (Commit `thetap 1.0.1` von `github-actions[bot]`, Prüfsumme gleich der SHA-256 der Release-ZIP). `brew outdated --cask --greedy` zeigte `thetap (1.0.0) != 1.0.1`, „Alles aktualisieren“ aktualisierte TheTap; danach lief genau eine Kopie, `brew list --cask --versions thetap` zeigte `1.0.1`. macOS fragte nichts und bemängelte nichts.
 
+**Deinstallation mit `zap` und Neuinstallation** (16.12.2026, 1.2.1)
+
+- `brew uninstall --zap --cask thetap` (Exit-Code 0) entfernt `/Applications/TheTap.app` und legt `~/Library/Logs/TheTap` und `~/Library/Preferences/io.github.muunleit-projects.thetap.plist` in den Papierkorb („Trashing files“); `defaults read` findet die Domain danach nicht mehr.
+- `brew install --cask muunleit-projects/tap/thetap` installiert wieder mit Quarantäne (`com.apple.quarantine`); beim ersten Start war die Freigabe in „Datenschutz & Sicherheit“ erneut nötig. Mit zurückgespielten Einstellungen (`defaults export`/`import`) und Log blieben Mitteilungs-Erlaubnis und „Beim Anmelden starten“ erhalten.
+
 **Update 1.0.1 → 1.1.0 über Homebrew** (14.12.2026, ad hoc signiert)
 
 - Der Release-Workflow hat den Cask wieder selbst aktualisiert (Commit `thetap 1.1.0`, Prüfsumme gleich der SHA-256 der Release-ZIP); `gh attestation verify` meldet Erfolg. `brew outdated --cask --greedy` zeigte `thetap (1.0.1) != 1.1.0`, „Alles aktualisieren“ aktualisierte TheTap zusammen mit den übrigen Paketen; danach lief genau eine Kopie (`x86_64 arm64`), die Einstellungen zeigten die neue Version samt Build-Nummer des Workflows. macOS fragte nichts und bemängelte nichts, „Beim Anmelden starten“ blieb an.
@@ -318,6 +323,7 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 - Zustellung von `thetap://` (10.12.2026): `open -g thetap://recheck…` aus dem Upgrade-Skript kam bei der Kopie in `/Applications` an, obwohl die Debug-App direkt aus `build/` gestartet worden war (Prozess-Pfad in `log show … --style ndjson` unter `processImagePath`). `open -a <Pfad>/TheTap.app "thetap://recheck?status=3"` stellt dagegen an genau diese App zu. Ein durchgehender Test Terminal → Debug-App klappt so nicht; ein Eingriff über `lsregister` wurde nicht versucht.
 - `NSWorkspace.shared.open` öffnet die Logdatei in der App „Konsole“. Die URL `x-apple.systempreferences:com.apple.Notifications-Settings.extension` öffnet unter macOS 26 die Seite „Mitteilungen“.
 - Freigabe einer heruntergeladenen Ad-hoc-App: Ablauf mit allen Dialogtexten in der README unter „First launch: approval in macOS“; `xattr -dr com.apple.quarantine /Applications/TheTap.app` ersetzt die Freigabe. Einstellung „Apps erlauben von“ beim Nutzer: „App Store & Bekannte Entwicklungsteams“.
+- Intel-Code unter Rosetta (16.12.2026, Release 1.2.1 aus brew, `arch -x86_64 /Applications/TheTap.app/Contents/MacOS/TheTap`): `vmmap` meldet `Code Type: X86-64 (translated)`. Icon, Panel und Einstellungen erscheinen, „Jetzt prüfen“ meldet alle Pakete aktuell (mit dem brew für Apple Silicon unter `/opt/homebrew`). Ein echter Intel-Mac mit brew unter `/usr/local` wurde nicht geprüft.
 - `lsregister` liegt unter `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister`; der Dump zeigte vor dem Aufräumen vier Pfade für `TheTap.app` (`/Applications`, Papierkorb, `build/…/Debug`, `build/…/Release`).
 
 **Swift 6 und Toolchain**
