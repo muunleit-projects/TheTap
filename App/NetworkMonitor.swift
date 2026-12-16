@@ -7,7 +7,7 @@ final class NetworkMonitor {
     var onChange: (@MainActor (Bool) -> Void)?
 
     private let monitor = NWPathMonitor()
-    private let queue = DispatchQueue(label: "io.github.muunleit-projects.thetap.network")
+    private let queue = DispatchQueue(label: AppIdentity.bundleID + ".network")
 
     func start() {
         monitor.pathUpdateHandler = { [weak self] path in

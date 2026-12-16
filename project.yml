@@ -24,15 +24,16 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleName: TheTap
-        CFBundleDisplayName: TheTap
+        CFBundleDisplayName: "$(THETAP_DISPLAY_NAME)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSUIElement: true
         LSMinimumSystemVersion: "$(MACOSX_DEPLOYMENT_TARGET)"
         CFBundleURLTypes:
-          - CFBundleURLName: io.github.muunleit-projects.thetap
+          - CFBundleURLName: "$(PRODUCT_BUNDLE_IDENTIFIER)"
             CFBundleURLSchemes:
-              - thetap
+              - "$(THETAP_URL_SCHEME)"
+        TheTapLogFolder: "$(THETAP_LOG_FOLDER)"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.muunleit-projects.thetap
@@ -44,3 +45,14 @@ targets:
         DEVELOPMENT_TEAM: ""
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_EMIT_LOC_STRINGS: YES
+        THETAP_DISPLAY_NAME: TheTap
+        THETAP_URL_SCHEME: thetap
+        THETAP_LOG_FOLDER: TheTap
+      # Debug builds get their own identity, so they can run next to the
+      # installed app without sharing settings, URL scheme or log file.
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: io.github.muunleit-projects.thetap.debug
+          THETAP_DISPLAY_NAME: TheTap Debug
+          THETAP_URL_SCHEME: thetap-debug
+          THETAP_LOG_FOLDER: TheTap Debug

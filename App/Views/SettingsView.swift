@@ -16,7 +16,7 @@ struct SettingsView: View {
     @State private var logMissing = false
 
     private let logger = Logger(
-        subsystem: "io.github.muunleit-projects.thetap", category: "settings")
+        subsystem: AppIdentity.bundleID, category: "settings")
 
     private static let intervals: [(label: String, seconds: Double)] = [
         (String(localized: "Jede Stunde"), 3600),

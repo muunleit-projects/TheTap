@@ -1,6 +1,7 @@
 import Foundation
 
-/// What brew reported when the upgrade ended, as sent with `thetap://recheck`.
+/// What brew reported when the upgrade ended, as sent with `thetap://recheck`
+/// (`thetap-debug://recheck` from a Debug build).
 public enum UpgradeOutcome: Sendable, Equatable {
     /// `brew upgrade` exited with 0.
     case succeeded
@@ -18,7 +19,8 @@ public enum UpgradeOutcome: Sendable, Equatable {
 /// after an abort there is no code, so the URL has no `status`.
 /// The script waits for a key press so the user can read the output.
 public enum UpgradeScript {
-    public static let recheckURL = "thetap://recheck"
+    /// The URL scheme of release builds.
+    public static let defaultURLScheme = "thetap"
 
     /// - Parameters:
     ///   - brewPath: absolute path of the brew executable.
@@ -29,10 +31,12 @@ public enum UpgradeScript {
     ///   - language: language of the texts in Terminal ("de" or "en"); `nil` means the
     ///     language of the app. The texts must not contain `"`, `$` or backticks,
     ///     because they stand inside double quotes in the script.
+    ///   - urlScheme: scheme of the recheck URL, the one the running app owns.
     public static func content(
         brewPath: String, greedy: Bool, package: OutdatedPackage? = nil,
-        language: String? = nil
+        language: String? = nil, urlScheme: String = defaultURLScheme
     ) -> String {
+        let recheckURL = "\(urlScheme)://recheck"
         let brew = shellQuoted(brewPath)
         let upgradeArguments: String
         if let package {

@@ -12,11 +12,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     private var scheduler: Scheduler?
 
     private let logger = Logger(
-        subsystem: "io.github.muunleit-projects.thetap", category: "upgrade")
+        subsystem: AppIdentity.bundleID, category: "upgrade")
     private let schedulerLogger = Logger(
-        subsystem: "io.github.muunleit-projects.thetap", category: "scheduler")
+        subsystem: AppIdentity.bundleID, category: "scheduler")
     private let notificationLogger = Logger(
-        subsystem: "io.github.muunleit-projects.thetap", category: "notifications")
+        subsystem: AppIdentity.bundleID, category: "notifications")
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         // Must happen before the app finishes launching, so no notification
@@ -48,7 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     /// The optional `status` parameter carries the exit code of `brew upgrade`.
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
-            if url.scheme == "thetap", url.host == "recheck" {
+            if url.scheme == AppIdentity.urlScheme, url.host == "recheck" {
                 let outcome = UpgradeScript.upgradeOutcome(recheckURL: url)
                 logger.notice("Recheck requested via URL (outcome: \(String(describing: outcome), privacy: .public))")
                 Task { await state.recheckAfterUpgrade(outcome: outcome) }

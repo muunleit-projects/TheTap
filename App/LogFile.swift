@@ -2,7 +2,8 @@ import AppKit
 import Foundation
 import os
 
-/// Writes error details to `~/Library/Logs/TheTap/thetap.log`. Starting at
+/// Writes error details to `~/Library/Logs/TheTap/thetap.log` (Debug builds:
+/// `~/Library/Logs/TheTap Debug/`, see `AppIdentity.logFolder`). Starting at
 /// `maxBytes` the file is renamed to `thetap.log.1` (replacing an older one)
 /// and a new file begins. A failure to write is only logged to the system log
 /// and never reaches the user.
@@ -15,12 +16,13 @@ final class LogFile {
     let url: URL
     private let maxBytes: Int
     private let logger = Logger(
-        subsystem: "io.github.muunleit-projects.thetap", category: "check")
+        subsystem: AppIdentity.bundleID, category: "check")
 
     init(directory: URL? = nil, maxBytes: Int = 1_000_000) {
         let dir =
             directory
-            ?? URL.homeDirectory.appending(path: "Library/Logs/TheTap", directoryHint: .isDirectory)
+            ?? URL.homeDirectory.appending(
+                path: "Library/Logs/\(AppIdentity.logFolder)", directoryHint: .isDirectory)
         self.directory = dir
         self.url = dir.appending(path: Self.fileName, directoryHint: .notDirectory)
         self.maxBytes = maxBytes

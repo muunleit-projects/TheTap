@@ -9,7 +9,7 @@ import os
 final class Scheduler {
     private let state: AppState
     private let logger = Logger(
-        subsystem: "io.github.muunleit-projects.thetap", category: "scheduler")
+        subsystem: AppIdentity.bundleID, category: "scheduler")
 
     private var startupTask: Task<Void, Never>?
     private var wakeTask: Task<Void, Never>?
@@ -41,7 +41,7 @@ final class Scheduler {
         activity?.invalidate()
         let tick = min(state.checkInterval / 3, Self.maxTick)
         let scheduler = NSBackgroundActivityScheduler(
-            identifier: "io.github.muunleit-projects.thetap.check")
+            identifier: AppIdentity.bundleID + ".check")
         scheduler.repeats = true
         scheduler.interval = tick
         scheduler.tolerance = tick / 4

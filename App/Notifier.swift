@@ -19,7 +19,7 @@ final class Notifier {
 
     private let defaults: UserDefaults
     private let logger = Logger(
-        subsystem: "io.github.muunleit-projects.thetap", category: "notifications")
+        subsystem: AppIdentity.bundleID, category: "notifications")
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults

@@ -33,13 +33,15 @@ enum UpgradeLaunchError: Error, CustomStringConvertible {
 /// Writes the temporary upgrade script and opens it (normally in Terminal).
 @MainActor
 enum UpgradeLauncher {
-    static let scriptName = "thetap-upgrade.command"
+    /// Debug builds use their own name, so they never overwrite the script of the installed app.
+    static let scriptName = "\(AppIdentity.urlScheme)-upgrade.command"
 
     /// Upgrades everything, or only `package` if given.
     static func start(greedy: Bool, package: OutdatedPackage? = nil) throws {
         let brew = try BrewLocator().locate()
         let content = UpgradeScript.content(
-            brewPath: brew.path, greedy: greedy, package: package)
+            brewPath: brew.path, greedy: greedy, package: package,
+            urlScheme: AppIdentity.urlScheme)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(scriptName)
 
         do {

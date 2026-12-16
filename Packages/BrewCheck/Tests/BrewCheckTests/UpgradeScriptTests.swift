@@ -118,6 +118,14 @@ struct UpgradeScriptTests {
         #expect(script.contains("open -g \"thetap://recheck\"\n"))
     }
 
+    @Test func recheckUsesTheGivenScheme() {
+        let script = UpgradeScript.content(
+            brewPath: brew, greedy: true, urlScheme: "thetap-debug")
+        #expect(script.contains("open -g \"thetap-debug://recheck?status=$upgrade_status\""))
+        #expect(script.contains("open -g \"thetap-debug://recheck\"\n"))
+        #expect(!script.contains("\"thetap://"))
+    }
+
     @Test func failureReplacesDoneMessage() {
         let script = UpgradeScript.content(brewPath: brew, greedy: true, language: "de")
         #expect(script.contains("if (( upgrade_status != 0 )); then"))

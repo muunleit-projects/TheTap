@@ -28,7 +28,7 @@ final class AppState {
 
     private let checker = BrewChecker()
     private let logger = Logger(
-        subsystem: "io.github.muunleit-projects.thetap", category: "scheduler")
+        subsystem: AppIdentity.bundleID, category: "scheduler")
     private var upgradeTimeout: Task<Void, Never>?
 
     /// If no recheck arrives (Terminal window closed early), the upgrade state ends after this.
