@@ -1,43 +1,43 @@
 # TheTap – Bauplan für die KI
 
-20.10.2026, neu gegliedert am 27.10.2026, Phasen 9 bis 11 ergänzt am 04.12.2026 · @M.
+20.10.2026, neu gegliedert am 27.10.2026, Phasen 9 bis 11 ergänzt am 04.12.2026, Arbeitsregeln für Claude Code am 16.12.2026 · @M.
 
 ## Zweck und Kontext
 
-TheTap ist eine Menüleisten-App für macOS, die regelmäßig prüft, welche Homebrew-Pakete veraltet sind, darüber per Mitteilung informiert und auf Klick alle Upgrades im Terminal startet. Sie ist in erster Linie für den Eigengebrauch gedacht; andere laden die fertig gebaute App von GitHub herunter (Phase 7a), oder installieren sie über einen eigenen Homebrew-Tap (Phase 8). Seit Version 1.0.0 (Phasen 0 bis 8) läuft sie im Alltag, seit Version 1.0.1 (Phase 9) sind Tap und Release abgesichert, seit Version 1.1.0 (Phase 10) kann sie einzelne Pakete aktualisieren; Phase 11 bringt eine englische Oberfläche.
+TheTap ist eine Menüleisten-App für macOS, die regelmäßig prüft, welche Homebrew-Pakete veraltet sind, darüber per Mitteilung informiert und auf Klick alle Upgrades im Terminal startet. Sie ist in erster Linie für den Eigengebrauch gedacht; andere laden die fertig gebaute App von GitHub herunter (Phase 7a), oder installieren sie über einen eigenen Homebrew-Tap (Phase 8). Seit Version 1.0.0 (Phasen 0 bis 8) läuft sie im Alltag, seit Version 1.0.1 (Phase 9) sind Tap und Release abgesichert, seit Version 1.1.0 (Phase 10) kann sie einzelne Pakete aktualisieren, seit Version 1.2.0 (Phase 11) zeigt sie ihre Texte auf Deutsch oder Englisch.
 
 Vorbild ist [muunleit-projects/show_updates](https://github.com/muunleit-projects/show_updates): eine Go-App mit Fyne-Fenster, die beim Login `brew update` und `brew outdated` ausführt. TheTap baut die Idee in Swift neu und ersetzt das Fenster durch ein Icon in der Menüleiste, das selbstständig prüft.
 
-Dieses Dokument ist die Arbeitsanweisung für die KI, die die App baut. Lies es zu Beginn jeder Sitzung ganz. Die Entscheidungen im Abschnitt „Feste Entscheidungen“ gelten; willst du davon abweichen, frag zuerst den Nutzer. Widerspricht eine hochgeladene Datei dem Plan, gilt die Datei; sprich den Widerspruch an und passe den Plan an.
+Dieses Dokument ist die Arbeitsanweisung für die KI, die die App baut. Lies es zu Beginn jeder Sitzung ganz. Die Entscheidungen im Abschnitt „Feste Entscheidungen“ gelten; willst du davon abweichen, frag zuerst den Nutzer. Widerspricht eine Datei im Repo dem Plan, gilt die Datei; sprich den Widerspruch an und passe den Plan an.
 
-| Datei             | Inhalt                                                     | Hochladen                                            |
+| Datei             | Inhalt                                                     | Lesen                                                |
 | ----------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
-| `docs/PLAN.md`    | Arbeitsregeln, feste Entscheidungen, Phasen, offene Punkte | in jedem Chat                                        |
-| `docs/STATUS.md`  | aktueller Stand, offene Probleme, nächster Schritt         | in jedem Chat                                        |
+| `docs/PLAN.md`    | Arbeitsregeln, feste Entscheidungen, Phasen, offene Punkte | zu Beginn jeder Sitzung                              |
+| `docs/STATUS.md`  | aktueller Stand, offene Probleme, nächster Schritt         | zu Beginn jeder Sitzung                              |
 | `docs/SPEC.md`    | technische Spezifikation und erprobtes Verhalten           | wenn Code, ein Skript oder `project.yml` sich ändert |
 | `docs/RELEASE.md` | Ablauf eines Releases, Homebrew-Tap                        | wenn ein Release oder der Tap dran ist               |
-| `README.md`       | Anleitung für Nutzer der App (englisch)                               | wenn sich sichtbares Verhalten ändert                |
+| `README.md`       | Anleitung für Nutzer der App (englisch)                    | wenn sich sichtbares Verhalten ändert                |
 
 ## Arbeitsregeln für die KI
 
-Der Nutzer hat keine Erfahrung mit Swift und Xcode, aber etwas mit Code-Editoren, und verlässt sich auf dich. Arbeite deshalb in kleinen, überprüfbaren Schritten und erkläre alles, was er selbst tun muss.
+Der Nutzer hat keine Erfahrung mit Swift und Xcode, aber etwas mit Code-Editoren, und verlässt sich auf dich. Arbeite deshalb in kleinen, überprüfbaren Schritten und erkläre, was du tust und was er selbst tun muss.
 
-- **Arbeitsweise: Chat.** Du arbeitest im Chat (Claude, Free-Plan; so arbeitet der Nutzer an dem Mac, an dem die App entsteht; bestätigt am 04.12.2026) und hast keinen Zugriff auf den Mac. Der Nutzer führt jeden Befehl selbst aus und kopiert dir das Ergebnis in den Chat. Maßgeblich sind die Dateien, die in diesem Chat vorliegen; frag nach einer Datei, statt ihren Inhalt zu raten.
-- **Sitzungsstart.** Jeder neue Chat beginnt im selben Projekt. Der Nutzer lädt `PLAN.md`, `STATUS.md` und die Dateien hoch, die `STATUS.md` unter „Nächster Schritt“ nennt. Alternativ lädt er das ganze Repo als ZIP hoch (auf GitHub „Code“ → „Download ZIP“; enthält den Stand des letzten Pushs).
-- **Sitzungsende.** Am Ende jedes Chats, wenn ein Schritt erledigt ist oder der Nutzer es verlangt, lieferst du eine aktualisierte `STATUS.md`: aktuelle Phase und Schritt, letzter Commit, zuletzt erledigte Schritte, offene Probleme, nächster Schritt und die Dateien für den nächsten Chat.
+- **Arbeitsweise: Claude Code.** Du arbeitest seit dem 15.12.2026 mit Claude Code direkt im Repo auf dem Mac (`~/Programmieren/swift/TheTap`, der Tap unter `~/Programmieren/homebrew-tap`). Du liest und änderst Dateien selbst, führst Befehle selbst aus (bauen, testen, `git`, `gh`, `brew`) und wertest ihre Ausgabe selbst aus. Maßgeblich ist der Stand im Repo; lies eine Datei nach, statt ihren Inhalt zu raten. Vorher lief die Arbeit im Chat, der Nutzer führte jeden Befehl selbst aus.
+- **Sitzungsstart.** Lies `PLAN.md`, `STATUS.md` und die Dateien, die `STATUS.md` unter „Nächster Schritt“ nennt. Prüfe mit `git status`, ob es Änderungen gibt, die noch nicht im Commit sind.
+- **Sitzungsende.** Ist ein Schritt erledigt oder verlangt es der Nutzer, bringst du `STATUS.md` auf den neuen Stand: aktuelle Phase und Schritt, letzter Commit, zuletzt erledigte Schritte, offene Probleme und nächster Schritt.
 - **Jede Information an einer Stelle.** Neue Entscheidungen kommen nach `PLAN.md` unter „Feste Entscheidungen“, dauerhafte Erkenntnisse (Verhalten von macOS, brew, Swift, Toolchain) nach `SPEC.md` unter „Erprobtes Verhalten“, alles Vorläufige nach `STATUS.md`. Nichts wird zusätzlich an einer zweiten Stelle festgehalten. Der Fortschritt innerhalb einer Phase steht nur in `STATUS.md`; ist eine Phase abgenommen, trägst du sie in `PLAN.md` unter „Abgeschlossene Phasen“ ein und kürzt `STATUS.md`. Einzelheiten zu erledigten Schritten stehen in den Commits.
-- **Ein Schritt pro Antwort.** Jede Antwort enthält einen überschaubaren Schritt: welche Dateien, ihr Inhalt, die Befehle zum Prüfen mit der erwarteten Ausgabe und was der Nutzer zurückmelden soll. Danach wartest du auf die Rückmeldung.
-- **Immer ganze Dateien.** Gib jede neue oder geänderte Datei vollständig aus, mit ihrem Pfad als Überschrift, nie als Ausschnitt oder Diff. Der Nutzer ersetzt den Dateiinhalt komplett. Halte Dateien klein, lieber mehrere kurze als eine lange. Ausnahmen sind `PLAN.md`, `SPEC.md` und `README.md`: Dort gibst du nur die geänderten Abschnitte aus, jeden vollständig von seiner Überschrift bis zur nächsten, und sagst, welchen Abschnitt er ersetzt. Kannst du Dateien zum Herunterladen liefern, lieferst du auch diese drei vollständig.
-- **Erst grün, dann weiter.** Nach jeder Code-Änderung lässt du den Nutzer `swift build` und `swift test` im Package und `scripts/build.sh` ausführen. Bei Fehlern zuerst reparieren. Reine Änderungen an Dokumenten brauchen das nicht.
-- **Sparsam mit Ausgaben und Kontingent.** Der Free-Plan hat ein Nutzungslimit, das sich alle fünf Stunden erneuert. Keine langen Erklärungen ohne Anlass und keinen Code doppelt ausgeben. Bei langen Ausgaben bittest du nur um die Fehlermeldungen oder die letzten Zeilen und nennst den passenden Befehl, z. B. `swift test 2>&1 | tail -40`.
+- **Ein Schritt nach dem anderen.** Du erledigst einen überschaubaren Schritt, prüfst ihn und berichtest knapp, was sich geändert hat und was das Ergebnis war. Braucht der nächste Schritt den Nutzer (eine Entscheidung, eine Probe von Hand), wartest du auf seine Rückmeldung.
+- **Was nur der Nutzer kann.** Alles, was Augen oder Hände am Mac braucht, macht der Nutzer: in die Menüleiste und auf Mitteilungen schauen, in der App klicken, WLAN ausschalten, Freigaben in den Systemeinstellungen. Du bereitest solche Proben vor (bauen, Attrappen anlegen, App starten), sagst genau, was er tun soll und was zu erwarten ist, und räumst danach auf.
+- **Erst grün, dann weiter.** Nach jeder Code-Änderung führst du `swift build` und `swift test` im Package und `scripts/build.sh` aus. Bei Fehlern zuerst reparieren. Reine Änderungen an Dokumenten brauchen das nicht. Nach jedem Push prüfst du die CI mit `gh run list` bzw. `gh run watch`.
+- **Rückfrage vor Schritten nach außen.** Commits machst du nach jedem abgeschlossenen Schritt. Vor einem Push, einem Tag, einem Release, Änderungen am Tap oder auf GitHub und vor allem, was sich schwer rückgängig machen lässt, fragst du den Nutzer, sofern er es nicht schon für genau diesen Schritt freigegeben hat. Programme des Nutzers (z. B. die installierte TheTap) beendest du nur, wenn eine Probe es verlangt, und startest sie danach wieder.
 - **Editor ist Zed.** Der Nutzer arbeitet im Editor Zed, ohne dessen KI-Funktionen, nicht in der Xcode-Oberfläche (seit 04.12.2026; vorher VS Code, siehe „Feste Entscheidungen“). Alles muss sich per Terminal-Befehl oder Zed-Task bauen, testen und starten lassen. Setzt ein Schritt doch Xcode voraus, kennzeichne ihn ausdrücklich als Ausnahme.
-- **Klickanleitungen für den Nutzer.** Alles, was er in Zed, im Finder, auf GitHub oder in den Systemeinstellungen tun muss, beschreibst du als nummerierte Schrittfolge mit den genauen Menü- und Knopfnamen.
+- **Klickanleitungen für den Nutzer.** Alles, was er in der App, im Finder, auf GitHub oder in den Systemeinstellungen tun muss, beschreibst du als nummerierte Schrittfolge mit den genauen Menü- und Knopfnamen.
 - **Fachbegriffe erklären.** Beim ersten Auftreten eines Swift- oder Homebrew-Begriffs ein Satz Erklärung.
-- **Nichts erfinden.** Bei Unsicherheit über eine Apple-API, ein SF-Symbol, ein brew-Flag oder eine Cask-Angabe sagst du das offen und lässt den Nutzer nachprüfen (z. B. mit `brew <befehl> --help` oder `brew audit`), statt zu raten.
-- **Phasen-Abschluss.** Am Ende jeder Phase gehst du die Abnahmekriterien mit dem Nutzer durch; abgehakt wird erst, wenn er sie geprüft hat.
-- **Sprache.** Code, Bezeichner, Kommentare und Commit-Messages auf Englisch; alle Texte, die der Nutzer in der App sieht, auf Deutsch und Englisch (String Catalogs, Deutsch ist die Ausgangssprache); die CLI bleibt deutsch. Die `README.md` ist englisch (siehe „Feste Entscheidungen“); die Dateien in `docs/` bleiben deutsch. Neue Texte kommen in beide Sprachen in den passenden Katalog (siehe `SPEC.md`, „Sprachen und Texte“).
+- **Nichts erfinden.** Bei Unsicherheit über eine Apple-API, ein SF-Symbol, ein brew-Flag oder eine Cask-Angabe prüfst du nach (z. B. mit `brew <befehl> --help`, `brew audit` oder einem kleinen Versuch) oder sagst offen, dass es ungeprüft ist.
+- **Phasen-Abschluss.** Am Ende jeder Phase gehst du die Abnahmekriterien mit dem Nutzer durch; abgehakt wird erst, wenn er die Proben von Hand bestätigt hat.
+- **Sprache.** Mit dem Nutzer sprichst du Deutsch. Code, Bezeichner, Kommentare und Commit-Messages auf Englisch; alle Texte, die der Nutzer in der App sieht, auf Deutsch und Englisch (String Catalogs, Deutsch ist die Ausgangssprache); die CLI bleibt deutsch. Die `README.md` ist englisch (siehe „Feste Entscheidungen“); die Dateien in `docs/` bleiben deutsch. Neue Texte kommen in beide Sprachen in den passenden Katalog (siehe `SPEC.md`, „Sprachen und Texte“).
 - **Keine Fremdbibliotheken.** Nur Apple-Frameworks und die Swift-Standardbibliothek. XcodeGen ist ein Werkzeug, keine Abhängigkeit der App.
-- **Git.** Nach jedem abgeschlossenen Schritt nennst du die Befehle zum Committen und Pushen samt Commit-Nachricht. Das generierte `TheTap.xcodeproj` und der Ordner `build/` werden nicht eingecheckt. `App/Info.plist` erzeugt XcodeGen ebenfalls; sie wird aber eingecheckt und nur über `project.yml` geändert. Die GitHub-Actions-Prüfung ist eine zusätzliche Kontrolle; ihr Ergebnis meldet der Nutzer, wenn sie rot wird.
+- **Git.** Das generierte `TheTap.xcodeproj` und der Ordner `build/` werden nicht eingecheckt. `App/Info.plist` erzeugt XcodeGen ebenfalls; sie wird aber eingecheckt und nur über `project.yml` geändert. Die GitHub-Actions-Prüfung ist eine zusätzliche Kontrolle; wird sie rot, reparierst du zuerst.
 
 ## Feste Entscheidungen
 
@@ -154,30 +154,13 @@ Jede Phase endet mit einem lauffähigen Stand und Kriterien, die der Nutzer selb
 | 8 – Homebrew-Tap veröffentlichen            | README-Abschnitt „Install with Homebrew“ (mit `brew trust`), Audit, Release-Ablauf bis in den Tap                                       | 02.12.2026 | `8807ab2`      |
 | 9 – Pflege und Absicherung                  | Tap-README, Lizenz und CI, Actions auf SHAs, Dependabot, `check-version.sh` und Bescheinigung in `release.yml`, Ergebnis des Upgrades, Zed statt VS Code, Release `v1.0.1` über den Tap | 11.12.2026 | `1462d42`      |
 | 10 – Feinschliff und Einzel-Upgrade         | `CheckStateMachine` in BrewCheck, „Log öffnen“ ohne Logdatei, Prüfung nach Umschalten von „Casks mit eigenem Updater“, Version und eigenes Intervall in den Einstellungen, „Nur dieses aktualisieren“, Release `v1.1.0` über den Tap | 14.12.2026 | `f212636`      |
+| 11 – Englische Oberfläche                   | String Catalogs in `App/` und BrewCheck (Deutsch und Englisch), `Localization.swift`, `LocalizationTests`, CI mit `--build-system swiftbuild`, README mit englischen Texten der App, Release `v1.2.0` über den Tap | 16.12.2026 | `b627d81`      |
 
-Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026, vor dem 24.11.2026, vor dem 02.12.2026, vor dem 11.12.2026 und vor dem 14.12.2026). Was der Update-Test ergeben hat, steht in `SPEC.md` unter „Erprobtes Verhalten“ und in der README unter „Updating“.
+Phase 7a wurde vor Phase 6, Schritt 6 gezogen, weil sie den App-Code nicht berührt. Die ausführlichen Schritte und Abnahmekriterien der abgeschlossenen Phasen stehen in der Git-Historie dieser Datei (Fassungen vor dem 27.10.2026, vor dem 24.11.2026, vor dem 02.12.2026, vor dem 11.12.2026, vor dem 14.12.2026 und vor dem 16.12.2026). Was der Update-Test ergeben hat, steht in `SPEC.md` unter „Erprobtes Verhalten“ und in der README unter „Updating“.
 
 ### Geplante Phasen
 
-Geplant am 04.12.2026 nach einer Durchsicht beider Repos. Die Phase endet mit einem Release über den Tap.
-
-#### Phase 11 – Englische Oberfläche (Release `v1.2.0`)
-
-Die App zeigt ihre Texte auf Englisch oder Deutsch, je nach Sprache von macOS. Deutsch bleibt die Ausgangssprache, `brewcheck-cli` bleibt deutsch. Deutsche Texte stehen heute fest im Code: in sechs Dateien unter `App/` sowie in `BrewCheckError+Message.swift`, `Policies.swift` (Mitteilungstext) und `UpgradeScript.swift` (Terminaltext).
-
-1. **Erprobung:** String Catalogs ohne Xcode-Oberfläche (Ergebnis in `SPEC.md` unter „Erprobtes Verhalten“).
-2. **Aufbau festlegen:** siehe „Feste Entscheidungen“, „Aufbau der Übersetzungen“.
-3. **Texte der App** (Views, `AppState.statusText`, `Notifier`, `UpgradeLauncher`) in den Katalog, mit englischer Übersetzung.
-4. **Texte aus BrewCheck:** Katalog im Package (`defaultLocalization: "de"`): Fehlermeldungen, Mitteilungstext, Terminaltext des Upgrade-Skripts in der Sprache der App. Die CLI zeigt weiter die deutschen. Mit dem Katalog bekommen `ci.yml` und `release.yml` die Option `--build-system swiftbuild`.
-5. **Tests:** Texte mit fester Sprache prüfen, damit `swift test` nicht von der Sprache des Macs oder des Runners abhängt; dazu prüfen, dass jeder Eintrag beider Kataloge `de` und `en` hat.
-6. **Dokumente:** Die feste Entscheidung „Sprache der Dokumente“ anpassen. Die README zitiert dann die englischen Knopfnamen direkt; deutsche Wortlaute von macOS-Dialogen bleiben, wo die englischen nicht bekannt sind.
-7. **Release `v1.2.0`.**
-
-Abnahmekriterien:
-
-- [ ] Mit Englisch als Sprache für TheTap (Systemeinstellungen → Allgemein → Sprache & Region, Abschnitt für einzelne Apps) zeigen Panel, Einstellungen, Mitteilungen und Upgrade-Fenster englische Texte; mit Deutsch alles wie bisher.
-- [ ] Einmal alle Zustände auf Englisch durchgegangen (offline, Fehler, Upgrade läuft): kein deutscher Text mehr.
-- [ ] `swift test` ist lokal und in der CI grün, unabhängig von der Sprache des Macs.
+Derzeit keine. Neue Phasen plant der Nutzer mit der KI.
 
 ## Offene Punkte
 
