@@ -122,17 +122,18 @@ xattr -dr com.apple.quarantine /Applications/TheTap.app
 ```sh
 git clone https://github.com/muunleit-projects/TheTap.git
 cd TheTap
-scripts/install.sh
+scripts/build.sh Release ONLY_ACTIVE_ARCH=YES
 ```
 
-`install.sh` builds the release version for your Mac's architecture, quits a running TheTap, replaces `/Applications/TheTap.app`, verifies the signature and starts the app. You need write access to `/Applications` for that. A copy you built yourself needs no approval in „Datenschutz & Sicherheit“.
-
-**Updating:** Fetch the latest state and run the script again:
+This builds the release version for your Mac's architecture into `build/Build/Products/Release/TheTap.app`. Quit a running TheTap with **Quit**, then copy the app to „Programme“ and start it:
 
 ```sh
-git pull
-scripts/install.sh
+rm -rf /Applications/TheTap.app
+ditto build/Build/Products/Release/TheTap.app /Applications/TheTap.app
+open /Applications/TheTap.app
 ```
+
+A copy you built yourself needs no approval in „Datenschutz & Sicherheit“. Don't do this if you installed TheTap with Homebrew: brew would not notice the replaced app. To update, run `git pull` and repeat the steps.
 
 ## First run
 
@@ -173,7 +174,7 @@ TheTap shows its texts in English or German, following the language list of macO
 
 ### Log file
 
-TheTap writes error details to `~/Library/Logs/TheTap/thetap.log`: for every failure the command, the exit code and the last 200 lines of brew's output, plus errors when starting the upgrade. From 1 MB the file is renamed to `thetap.log.1` and a new one is started. You open it via „Open Log“ in the panel, or find it via „Show Log in Finder“ in the settings.
+TheTap writes error details to `~/Library/Logs/TheTap/thetap.log`: for every failure the command, the exit code and the last 200 lines of brew's output, plus errors when starting the upgrade. Finished upgrades are noted there too („Upgrade finished“ or „Upgrade failed“ with brew's exit code). From 1 MB the file is renamed to `thetap.log.1` and a new one is started. You open it via „Open Log“ in the panel, or find it via „Show Log in Finder“ in the settings.
 
 The entry for „Homebrew not found“ lists all folders that were searched, which is practically the app's `PATH` including paths from your home folder. Keep that in mind before you share the log publicly.
 
@@ -212,12 +213,27 @@ defaults delete io.github.muunleit-projects.thetap notifiedPackages
 ```sh
 scripts/build.sh            # debug build
 scripts/build.sh Release    # release build; further parameters go to xcodebuild unchanged
-scripts/run.sh              # build debug, quit a running TheTap, start the new build
+scripts/run.sh              # build debug, quit a running debug build, start the new one
+scripts/run.sh --lang en    # the same, with the app in English (any language code works)
 ```
 
 `build.sh` uses XcodeGen to generate the project `TheTap.xcodeproj` from `project.yml` and builds it with `xcodebuild` into the `build/` folder (debug under `build/Build/Products/Debug/TheTap.app`). The Xcode project is generated and not checked in. Changes to the project belong in `project.yml`; this also applies to `App/Info.plist`, which XcodeGen generates but which is checked in.
 
-> **Never two copies at once:** The debug build and the installed app have the same bundle ID. If both are running, `thetap://recheck` may end up in the wrong one. `scripts/run.sh` therefore quits every running TheTap. After developing, you start the installed copy again with `open /Applications/TheTap.app`.
+**Debug build next to the installed app:** Debug builds are called „TheTap Debug“ and have their own bundle ID (`io.github.muunleit-projects.thetap.debug`), URL scheme (`thetap-debug`), settings and log folder (`~/Library/Logs/TheTap Debug/`). They run next to the installed TheTap without touching it; you see two icons in the menu bar then. The debug build asks for notification permission once by itself. Release builds keep `io.github.muunleit-projects.thetap` and `thetap`; don't run a release build from `build/` next to the installed app, the two would share the URL scheme.
+
+### Fake brew for manual tests
+
+`scripts/fake-brew.sh` puts a fake `brew` into `~/thetap-fake`, and `scripts/run.sh --fake` starts the debug build with that folder first in its `PATH`. Every brew command the fake does not handle goes to the real brew.
+
+```sh
+scripts/fake-brew.sh --packages 3 --fail-upgrade   # 3 outdated formulae, brew upgrade fails
+scripts/run.sh --fake                              # start TheTap Debug with the fake
+scripts/fake-brew.sh --packages 3                  # now brew upgrade works
+scripts/fake-brew.sh --fail-update                 # brew update fails: state "error"
+scripts/fake-brew.sh clean                         # remove the fake
+```
+
+Each call replaces the previous settings; the app picks them up at the next check.
 
 ### Zed
 
@@ -320,7 +336,7 @@ TheTap/
 │   ├── Sources/BrewCheckCLI/  # brewcheck-cli
 │   └── Tests/BrewCheckTests/  # tests including JSON samples
 ├── design/                 # master image of the app icon
-├── scripts/                # build.sh, run.sh, install.sh, make-icons.sh, check-version.sh, update-cask.sh
+├── scripts/                # build.sh, run.sh, fake-brew.sh, make-icons.sh, check-version.sh, update-cask.sh
 ├── docs/                   # build plan, status, specification, release guide (in German)
 ├── project.yml             # XcodeGen description of the app project
 └── .github/workflows/      # CI and release
