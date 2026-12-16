@@ -4,26 +4,25 @@ Stand: 16.12.2026
 
 ## Aktuelle Phase
 
-Keine Phase. Nachtrag zu Phase 11: Englisch als Rückfallsprache (Branch `english-fallback`, von Hand geprüft am 16.12.2026), Release `v1.2.1` offen.
+Keine. Phase 11 ist abgenommen; am 16.12.2026 kam als Nachtrag Englisch als Rückfallsprache dazu (Version 1.2.1, veröffentlicht und im Alltag). Weitere Phasen sind nicht geplant.
 
 ## Umgebung
 
-- Repo: https://github.com/muunleit-projects/TheTap (Branch `main`), lokal unter `~/Programmieren/swift/TheTap`. Letzter Commit vor dieser Fassung: `b627d81` („Bump version to 1.2.0“); der letzte App-Code-Commit ist `209b124` („Test German and English texts and catalogs“). Alle CI-Läufe sind grün. Das GitHub-Feld „About“ ist eingetragen.
-- Release: „TheTap 1.2.0“ (Latest) mit `TheTap-1.2.0.zip`, Tag `v1.2.0` auf `b627d81`; SHA-256 `c045678bb84740b29c8e34fc9a2f8e8144ac952012fa44aff847a9111b3cc09a`. Verbrauchte Tags: `v0.1.0-test.1`, `v1.0.0-beta.1`, `v1.0.0`, `v0.0.0-check.1`, `v1.0.0-test.1`, `v1.0.1`, `v1.1.0`, `v1.2.0` (`v0.1.0-test.1`, `v0.0.0-check.1` und `v1.0.0-test.1` waren Tests und sind gelöscht).
-- Tap-Repo: https://github.com/muunleit-projects/homebrew-tap (öffentlich), lokal unter `~/Programmieren/homebrew-tap`, letzter Commit `fc2a0ab` („thetap 1.2.0“, vom Release-Workflow). Enthält `Casks/thetap.rb` (Version `1.2.0`), `README.md`, `LICENSE`, die CI (`brew style`, `brew audit --cask --strict`) und `dependabot.yml`. Der Cask ist per `brew trust --cask muunleit-projects/tap/thetap` als vertrauenswürdig eingetragen. Der Tap hat den Deploy Key „TheTap release workflow“ (Lesen und Schreiben), das TheTap-Repo das Secret `TAP_DEPLOY_KEY`.
+- Repo: https://github.com/muunleit-projects/TheTap (Branch `main`), lokal unter `~/Programmieren/swift/TheTap`. Letzter Commit vor dieser Fassung: `b2b0c4a` („Bump version to 1.2.1“); der letzte App-Code-Commit ist `c0168a0` („Fall back to English for languages other than German and English“). Alle CI-Läufe sind grün. Das GitHub-Feld „About“ ist eingetragen.
+- Release: „TheTap 1.2.1“ (Latest) mit `TheTap-1.2.1.zip`, Tag `v1.2.1` auf `b2b0c4a`; SHA-256 `550bcdba2f417b74ae17537f29bc975fbe74a20d26f8038726cb33523455cf5c`. Verbrauchte Tags: `v0.1.0-test.1`, `v1.0.0-beta.1`, `v1.0.0`, `v0.0.0-check.1`, `v1.0.0-test.1`, `v1.0.1`, `v1.1.0`, `v1.2.0`, `v1.2.1` (`v0.1.0-test.1`, `v0.0.0-check.1` und `v1.0.0-test.1` waren Tests und sind gelöscht).
+- Tap-Repo: https://github.com/muunleit-projects/homebrew-tap (öffentlich), lokal unter `~/Programmieren/homebrew-tap`, letzter Commit `264dc91` („thetap 1.2.1“, vom Release-Workflow). Enthält `Casks/thetap.rb` (Version `1.2.1`), `README.md`, `LICENSE`, die CI (`brew style`, `brew audit --cask --strict`) und `dependabot.yml`. Der Cask ist per `brew trust --cask muunleit-projects/tap/thetap` als vertrauenswürdig eingetragen. Der Tap hat den Deploy Key „TheTap release workflow“ (Lesen und Schreiben), das TheTap-Repo das Secret `TAP_DEPLOY_KEY`.
 - Mac: macOS 26, Xcode 27.2 (27B52), Swift 6.4, xcodegen 2.46.0, Homebrew 7.0.9, git 2.54.0. brew liegt unter `/opt/homebrew/bin/brew`. Editor: Zed ohne KI-Funktionen (ersetzt VS Code seit 04.12.2026); die vier Tasks liegen in `.zed/tasks.json`, `.vscode/` ist gelöscht.
 - CI: Runner `macos-26` mit Xcode 26.6 und Swift 6.3.3.
 - Tests: 131 Tests in 9 Suites, lokal und in der CI grün (CI mit `swift test --build-system swiftbuild`).
-- Alltagskopie: `/Applications/TheTap.app`, installiert über brew (`thetap 1.2.0`); „Beim Anmelden starten“ ist an. `scripts/install.sh` wird nicht mehr benutzt; zum Entwickeln gilt `scripts/run.sh`.
+- Alltagskopie: `/Applications/TheTap.app`, installiert über brew (`thetap 1.2.1`); „Beim Anmelden starten“ ist an. `scripts/install.sh` wird nicht mehr benutzt; zum Entwickeln gilt `scripts/run.sh`.
 - Dokumente: Nur die `README.md` ist englisch; die Dateien in `docs/` bleiben deutsch (siehe `PLAN.md`, „Feste Entscheidungen“).
 - Arbeitsweise: seit 15.12.2026 Claude Code direkt im Repo auf dem Mac (siehe `PLAN.md`, „Arbeitsregeln für die KI“).
 
 ## Zuletzt erledigt
 
-- 16.12.2026: Offene Probleme durchgesehen (URL-Zustellung, „Attest“, Kontextmenü, Warnungen, Kindprozesse, Scroll-Grenze geklärt; Ergebnisse in `SPEC.md`). Englisch als Rückfallsprache gebaut und mit Französisch, Deutsch und Englisch von Hand geprüft.
-- 16.12.2026, Phase 11 abgenommen, Release `v1.2.0`: Abnahme von Hand auf Englisch (orangener Hinweis, „Fehler“, „Offline“; Ergebnis in `SPEC.md`, „Englische Oberfläche“), Version 1.2.0 (`b627d81`). Release-Lauf grün (Cask-Commit `thetap 1.2.0` im Tap), `gh attestation verify` meldet Erfolg. Update 1.1.0 → 1.2.0 über „Alles aktualisieren“, danach alle Texte deutsch wie bisher. `PLAN.md`: Phase 11 abgeschlossen, Arbeitsregeln für Claude Code.
-- 14. und 15.12.2026, Phase 11, Schritte 1 bis 6: String Catalogs erprobt, Texte der App und aus BrewCheck übersetzt, `LocalizationTests`, Dokumente.
-- 14.12.2026, Phase 10 abgenommen, Release `v1.1.0`.
+- 16.12.2026, Release `v1.2.1`: Englisch als Rückfallsprache (`c0168a0`), Version 1.2.1 (`b2b0c4a`). Release-Lauf grün (Cask-Commit `thetap 1.2.1` im Tap), `gh attestation verify` meldet Erfolg. Update 1.2.0 → 1.2.1 über „Alles aktualisieren“, danach alles deutsch wie bisher.
+- 16.12.2026: Offene Probleme durchgesehen (URL-Zustellung, „Attest“, Kontextmenü, Warnungen, Kindprozesse, Scroll-Grenze geklärt; Ergebnisse in `SPEC.md`).
+- 16.12.2026, Phase 11 abgenommen, Release `v1.2.0`; `PLAN.md` mit Arbeitsregeln für Claude Code.
 
 ## Offene Probleme
 
@@ -38,4 +37,4 @@ Mit Verweis, wo ein Punkt erledigt wird. Punkte ohne Verweis gehören zu keiner 
 
 ## Nächster Schritt
 
-Branch `english-fallback` nach `main` übernehmen und pushen, CI abwarten. Dann Release `v1.2.1` nach `RELEASE.md` und das Update über „Alles aktualisieren“ einspielen (danach auf Deutsch alles wie bisher). Anschließend `STATUS.md` kürzen.
+Keine Phase offen. Der Nutzer entscheidet, ob eine neue Phase geplant wird (z. B. aus den offenen Problemen oben) oder ob die App erst einmal im Alltag läuft.
