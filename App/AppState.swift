@@ -205,8 +205,8 @@ final class AppState {
 
     /// Called when Terminal reports the upgrade is done (`thetap://recheck`).
     /// `outcome` is what brew reported: a failed upgrade is remembered for the
-    /// panel and written to the log file; a successful or unknown one clears
-    /// the hint. Brew data is fresh then, so `brew update` is skipped. If a
+    /// panel and written to the log file; a successful one is written to the log
+    /// file too; a successful or unknown one clears the hint. Brew data is fresh then, so `brew update` is skipped. If a
     /// check is running right now, the recheck is queued and runs right after
     /// it. It counts as an automatic check: the user does not trigger it directly.
     func recheckAfterUpgrade(outcome: UpgradeOutcome = .unknown) async {
@@ -227,6 +227,7 @@ final class AppState {
             logFile.write("Upgrade failed\n`brew upgrade` exited with code \(exitCode)")
         case .succeeded:
             logger.notice("Upgrade finished successfully")
+            logFile.write("Upgrade finished")
         case .unknown:
             logger.notice("Upgrade ended without a status (aborted?)")
         }

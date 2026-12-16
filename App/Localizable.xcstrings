@@ -417,18 +417,18 @@
         }
       }
     },
-    "Noch kein Log vorhanden. Es entsteht beim ersten Fehler." : {
+    "Noch kein Log vorhanden. Es entsteht beim ersten Fehler oder Upgrade." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch kein Log vorhanden. Es entsteht beim ersten Fehler."
+            "value" : "Noch kein Log vorhanden. Es entsteht beim ersten Fehler oder Upgrade."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no log yet. It is created with the first error."
+            "value" : "There is no log yet. It is created with the first error or upgrade."
           }
         }
       }

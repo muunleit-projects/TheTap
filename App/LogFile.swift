@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import os
 
-/// Writes error details to `~/Library/Logs/TheTap/thetap.log` (Debug builds:
+/// Writes error details and finished upgrades to `~/Library/Logs/TheTap/thetap.log` (Debug builds:
 /// `~/Library/Logs/TheTap Debug/`, see `AppIdentity.logFolder`). Starting at
 /// `maxBytes` the file is renamed to `thetap.log.1` (replacing an older one)
 /// and a new file begins. A failure to write is only logged to the system log
@@ -37,7 +37,7 @@ final class LogFile {
 
     /// Hint for the user when there is neither a log file nor a log folder.
     nonisolated static let missingHint = String(
-        localized: "Noch kein Log vorhanden. Es entsteht beim ersten Fehler.")
+        localized: "Noch kein Log vorhanden. Es entsteht beim ersten Fehler oder Upgrade.")
 
     /// Opens the log file (in Konsole), or selects it in Finder if `revealInFinder`.
     /// If the file does not exist yet, opens its folder instead. If neither exists
