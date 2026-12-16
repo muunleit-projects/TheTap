@@ -31,11 +31,9 @@ Mit Verweis, wo ein Punkt erledigt wird. Punkte ohne Verweis gehören zu keiner 
 - Ob `brew install` mit vollem Namen allein als Vertrauen für den Tap genügt, ist ungeprüft. Die README nennt deshalb `brew trust` vor der Installation.
 - Ob die Freigabe in „Datenschutz & Sicherheit“ bei einem Update der **heruntergeladenen ZIP** erneut nötig ist, ist nicht geprüft (über brew war sie es nicht).
 - `brew uninstall --zap --cask thetap` steht in der README, wurde aber nie ausgeführt. `brew upgrade --cask thetap` lief am 16.12.2026 mit 1.2.0 (Exit-Code 0, „Not upgrading thetap, the latest version is already installed“); ein echtes Update mit diesem Befehl steht noch aus, etwa beim nächsten Release.
-- Scroll-Grenze der Paketliste (ab 12 Zeilen) nicht bewusst geprüft.
 - Nicht von Hand getestet: Fehlerpfade von `UpgradeLauncher`, Fehler von `register()`/`unregister()`, der Zustand `.requiresApproval` beim Login-Start, der Rückfall auf `x-apple.systempreferences:`.
-- Ungeprüft: ob nach einer Zeitüberschreitung Kindprozesse von `brew update` (z. B. `git`) weiterlaufen, weil `ProcessRunner` nur brew selbst beendet. Falls ja, die ganze Prozessgruppe beenden.
 - Intel: Die Release-Kopie enthält `x86_64`, wurde aber nie auf einem Intel-Mac gestartet.
-- Ungeprüft: die Sprache der App, wenn weder Deutsch noch Englisch in der Sprachliste von macOS steht (erwartet: Deutsch).
+- Steht weder Deutsch noch Englisch in der Sprachliste von macOS, zeigt die App Deutsch (geprüft am 16.12.2026). Der Nutzer möchte dann Englisch; die Umsetzung ist offen.
 - Offene Entscheidungen: siehe `PLAN.md`, „Offene Punkte“.
 
 ## Nächster Schritt

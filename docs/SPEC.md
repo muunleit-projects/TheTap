@@ -279,6 +279,8 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 
 - Fremder Aufruf mit `status` (11.12.2026): `open -a /Applications/TheTap.app "thetap://recheck?status=3"` bei genau einer laufenden Kopie zeigt den orangenen Hinweis zum fehlgeschlagenen Upgrade noch nicht an und startet kein zweites TheTap. `open -g "thetap://recheck?status=3"` ohne `-a` ließ dagegen ein zweites TheTap starten, und der Hinweis erschien nicht. Wahrscheinliche Ursache (16.12.2026): Ohne `-a` stellt macOS die URL nicht unbedingt der laufenden Kopie zu, sondern einer anderen registrierten `TheTap.app`. Läuft die Debug-App, startet `open -g` die Kopie in `/Applications` (am 10., 15. und 16.12.2026 so beobachtet, siehe „Zustellung von `thetap://`“). Im Alltag läuft nur die Kopie in `/Applications`, dort kommt die URL an.
 
+- Scroll-Grenze (16.12.2026, Attrappe mit 13 Formulae): Das Panel zeigt die Zeilen 1 bis 11, der Rest lässt sich scrollen; das Panel wächst nicht weiter (`PackageListView.maxRows = 12`).
+
 - Kontextmenü während einer Prüfung (16.12.2026, von Hand): „Nur dieses aktualisieren“ ist grau, solange eine Prüfung läuft.
 
 - „Attest“ in `release.yml`: Scheitert gelegentlich an Fehlern auf der Seite von GitHub oder Sigstore (bei `v1.0.1` HTTP 500 vom Transparenzlog), nicht an TheTap. Ein Neustart des Laufs („Re-run failed jobs“) läuft dann durch (Erfahrung des Nutzers, Stand 16.12.2026).
@@ -287,6 +289,7 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 
 - Einzelnes Paket (14.12.2026, `--dry-run`): `brew upgrade --dry-run --cask tailscale-app` meldet das Update auch ohne `--greedy`, obwohl `brew outdated` den Cask ohne `--greedy` nicht zeigt; mit `--greedy` dasselbe Ergebnis. Ein genannter Cask braucht `--greedy` also nicht. `brew upgrade --formula ffmpeg` aktualisiert die veralteten Abhängigkeiten (`sdl2-compat`, `x265`) mit; „Nur dieses aktualisieren“ kann bei einer Formula also mehr als ein Paket ändern. `brew upgrade` kennt außerdem `--greedy-latest` und `--greedy-auto-updates`.
 - `brew upgrade` kennt `--no-ask` (kurz `-y`) und `--greedy` (kurz `-g`).
+- Zeitüberschreitung und Kindprozesse (16.12.2026, Wegwerf-Package mit `ProcessRunner` und 1 bzw. 2 Sekunden Zeit): `brew update --force` lief mit `brew.sh`, einer Sub-Shell und `git fetch` samt `git-remote-https` in einer eigenen Prozessgruppe (Gruppe = PID des gestarteten brew). Nach der Zeitüberschreitung (`timedOut`) war keiner dieser Prozesse mehr da; eine Attrappe (bash-Skript mit `sleep` im Vordergrund) verhielt sich genauso. Ein anschließendes `brew update` lief normal („Already up-to-date.“). Die Prozessgruppe muss also nicht eigens beendet werden.
 - Ohne Netz scheitert `brew update` mit Exit-Code 1 und „Could not resolve host“; die App zeigt dann „Offline“, sofern `NWPathMonitor` das Netz als weg meldet.
 - Ohne `HOMEBREW_NO_AUTO_UPDATE` aktualisiert `brew outdated` die API-Daten selbst; ein CLI-Lauf mit `--no-update` zeigt deshalb ggf. weniger Pakete als ein manueller `brew outdated`.
 
@@ -344,7 +347,7 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 - Mitteilung und Terminal-Fenster auf Englisch (15.12.2026, Debug-App mit `-AppleLanguages '(en)'` und brew-Attrappe): Mitteilung samt Knopf „Update All“, Panel, Kontextmenü, Einstellungen, Terminal-Fenster mit Fehlerzeile (Exit-Code 3) und mit „Done …“, orangener Hinweis und „Open Log“ englisch. Die URL aus dem Skript startete jedes Mal die Kopie in `/Applications` (siehe „Zustellung von `thetap://`“); sie wurde beendet und die URL mit `open -a` an die Debug-App geschickt. Weil beide Kopien `notifiedPackages` teilen, meldete die Debug-App danach den Test-Cask erneut; das ist eine Folge des Tests.
 - Alle Zustände auf Englisch (16.12.2026, gleicher Aufbau): Nach einem gescheiterten Upgrade erschien der orangene Hinweis englisch, nach einem erfolgreichen war er weg. „Fehler“ (Attrappe mit Datei `fail`, `brew update` endet mit 1): Warndreieck, englische Fehlermeldung, „Open Log“, im Log „Check failed“. „Offline“ (WLAN aus, „Check Now“): Das Panel zeigt „Offline“. Nirgends deutscher Text. Gelungene Upgrades schreibt die App nicht ins Log.
 - Update 1.1.0 → 1.2.0 über „Alles aktualisieren“ (16.12.2026, Mac auf Deutsch): Danach läuft 1.2.0, alle Texte deutsch wie bisher.
-- Ungeprüft: die Sprache der App, wenn weder Deutsch noch Englisch in der Sprachliste von macOS steht.
+- Fremde Sprache (16.12.2026, Debug-App mit `-AppleLanguages '(fr)'`): Die App zeigt Deutsch, weil macOS auf die Entwicklungssprache (`developmentLanguage: de`, `CFBundleDevelopmentRegion`) zurückfällt.
 
 **Handproben**
 
