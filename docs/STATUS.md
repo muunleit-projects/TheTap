@@ -28,15 +28,10 @@ Keine. Phase 11 ist am 16.12.2026 abgenommen, Version 1.2.0 ist veröffentlicht 
 
 Mit Verweis, wo ein Punkt erledigt wird. Punkte ohne Verweis gehören zu keiner Phase; sie werden bei Gelegenheit von Hand geprüft und das Ergebnis in `SPEC.md` unter „Erprobtes Verhalten“ eingetragen.
 
-- `open -g "thetap://recheck?status=3"` ohne `-a` ließ am 11.12.2026 ein zweites TheTap starten, der Hinweis erschien nicht; Grund ungeklärt (siehe `SPEC.md`).
-- „Attest“ scheiterte beim ersten Lauf von `v1.0.1` an einem Serverfehler (HTTP 500) des Sigstore-Transparenzlogs. Der Schritt blockiert den Release weiter (Entscheidung in `PLAN.md`); kommt der Fehler öfter vor, neu bewerten.
-- Der Link `https://github.com/actions/attest` in `PLAN.md` (Quellen) wurde nicht geöffnet.
 - Ob `brew install` mit vollem Namen allein als Vertrauen für den Tap genügt, ist ungeprüft. Die README nennt deshalb `brew trust` vor der Installation.
 - Ob die Freigabe in „Datenschutz & Sicherheit“ bei einem Update der **heruntergeladenen ZIP** erneut nötig ist, ist nicht geprüft (über brew war sie es nicht).
-- `brew upgrade --cask thetap` und `brew uninstall --zap --cask thetap` stehen in der README, wurden aber nie ausgeführt.
-- Warnungen im Release-Build wurden nie ausgewertet. Bei Bedarf: `scripts/build.sh Release ONLY_ACTIVE_ARCH=YES 2>&1 | grep -i warning`.
+- `brew uninstall --zap --cask thetap` steht in der README, wurde aber nie ausgeführt. `brew upgrade --cask thetap` lief am 16.12.2026 mit 1.2.0 (Exit-Code 0, „Not upgrading thetap, the latest version is already installed“); ein echtes Update mit diesem Befehl steht noch aus, etwa beim nächsten Release.
 - Scroll-Grenze der Paketliste (ab 12 Zeilen) nicht bewusst geprüft.
-- Das Kontextmenü „Nur dieses aktualisieren“ wurde nicht während einer laufenden Prüfung probiert (Eintrag soll dann grau sein; die Regel ist getestet).
 - Nicht von Hand getestet: Fehlerpfade von `UpgradeLauncher`, Fehler von `register()`/`unregister()`, der Zustand `.requiresApproval` beim Login-Start, der Rückfall auf `x-apple.systempreferences:`.
 - Ungeprüft: ob nach einer Zeitüberschreitung Kindprozesse von `brew update` (z. B. `git`) weiterlaufen, weil `ProcessRunner` nur brew selbst beendet. Falls ja, die ganze Prozessgruppe beenden.
 - Intel: Die Release-Kopie enthält `x86_64`, wurde aber nie auf einem Intel-Mac gestartet.

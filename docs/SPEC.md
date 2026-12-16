@@ -277,7 +277,11 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 
 - Upgrade-Skript mit Status (10.12.2026): In der Sandbox mit zsh 5.9, gefälschtem `brew` und `open` geprüft: Exit-Code 0 ergibt „Fertig.“ und `thetap://recheck?status=0`; Code 3 ergibt die Fehlerzeile und `?status=3`; SIGINT während des Upgrades ergibt genau einen Recheck ohne `status`, das Skript endet mit 130. Auf dem Mac erschien die Fehlerzeile mit dem Exit-Code im Terminal wie erwartet.
 
-- Fremder Aufruf mit `status` (11.12.2026): `open -a /Applications/TheTap.app "thetap://recheck?status=3"` bei genau einer laufenden Kopie zeigt den orangenen Hinweis zum fehlgeschlagenen Upgrade noch nicht an und startet kein zweites TheTap. `open -g "thetap://recheck?status=3"` ohne `-a` ließ dagegen ein zweites TheTap starten, und der Hinweis erschien nicht; warum die URL nicht bei der laufenden Instanz ankam, ist ungeklärt.
+- Fremder Aufruf mit `status` (11.12.2026): `open -a /Applications/TheTap.app "thetap://recheck?status=3"` bei genau einer laufenden Kopie zeigt den orangenen Hinweis zum fehlgeschlagenen Upgrade noch nicht an und startet kein zweites TheTap. `open -g "thetap://recheck?status=3"` ohne `-a` ließ dagegen ein zweites TheTap starten, und der Hinweis erschien nicht. Wahrscheinliche Ursache (16.12.2026): Ohne `-a` stellt macOS die URL nicht unbedingt der laufenden Kopie zu, sondern einer anderen registrierten `TheTap.app`. Läuft die Debug-App, startet `open -g` die Kopie in `/Applications` (am 10., 15. und 16.12.2026 so beobachtet, siehe „Zustellung von `thetap://`“). Im Alltag läuft nur die Kopie in `/Applications`, dort kommt die URL an.
+
+- Kontextmenü während einer Prüfung (16.12.2026, von Hand): „Nur dieses aktualisieren“ ist grau, solange eine Prüfung läuft.
+
+- „Attest“ in `release.yml`: Scheitert gelegentlich an Fehlern auf der Seite von GitHub oder Sigstore (bei `v1.0.1` HTTP 500 vom Transparenzlog), nicht an TheTap. Ein Neustart des Laufs („Re-run failed jobs“) läuft dann durch (Erfahrung des Nutzers, Stand 16.12.2026).
 
 **brew**
 
@@ -320,6 +324,7 @@ Auf dem Mac des Nutzers oder in der CI beobachtet. Neue dauerhafte Erkenntnisse 
 - Der Block von `NSBackgroundActivityScheduler.schedule` ist `@Sendable [weak self] completion in …`; `completion(.finished)` wird direkt im Block aufgerufen, nur `trigger` läuft in einer `Task { @MainActor … }`. Baut mit Swift 6.4 und 6.3.3.
 - `Notifier` nutzt `UNUserNotificationCenter.current()` als lokale Konstante in den `async`-Methoden; die Delegate-Methoden im `AppDelegate` sind `nonisolated async` und springen für die Aktion per `await` auf eine `@MainActor`-Methode.
 - Die `xcodebuild`-Meldung „Using the first of multiple matching destinations“ ist harmlos.
+- Release-Build ohne Compiler-Warnungen (16.12.2026, Xcode 27.2, `scripts/build.sh Release ONLY_ACTIVE_ARCH=YES`). Außer der Meldung oben erscheint nur „appintentsmetadataprocessor … warning: Metadata extraction skipped, no AppIntents.framework dependency found“; harmlos, die App nutzt keine App Intents.
 - `install.sh` baut nur `arm64`; Universal-Builds (Apple Silicon und Intel) entstehen nur auf dem Runner.
 
 **String Catalogs ohne Xcode-Oberfläche** (Wegwerf-Package und Mini-App, 14.12.2026)
