@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "BrewCheck",
-    defaultLocalization: "de",
+    defaultLocalization: "en",
     platforms: [.macOS("26.0")],
     products: [
         .library(name: "BrewCheck", targets: ["BrewCheck"]),

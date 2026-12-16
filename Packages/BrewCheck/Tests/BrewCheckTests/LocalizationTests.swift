@@ -49,6 +49,15 @@ struct LocalizationTests {
         ["%lld", "%@"].map { text.components(separatedBy: $0).count - 1 }
     }
 
+    /// English is the fallback when macOS asks for a language we do not have,
+    /// in the package and in the app.
+    @Test func fallbackLanguageIsEnglish() throws {
+        #expect(Bundle.module.developmentLocalization == "en")
+        let project = try String(
+            contentsOf: Self.repoRoot.appending(path: "project.yml"), encoding: .utf8)
+        #expect(project.contains("developmentLanguage: en"))
+    }
+
     @Test(arguments: CatalogFile.allCases)
     func everyEntryHasGermanAndEnglish(file: CatalogFile) throws {
         let catalog = try load(file)

@@ -158,7 +158,7 @@ You should switch on „Launch at login“ only with the copy in `/Applications`
 
 ### Language
 
-TheTap shows its texts in English or German, following the language list of macOS (System Settings → Allgemein → Sprache & Region, _General → Language & Region_). In the same pane you can give a single app its own language. For a quick look at the other language you can start the app from Terminal, e.g. `open /Applications/TheTap.app --args -AppleLanguages '(en)'` (quit TheTap first). The texts of the notification and of the Terminal window follow the same language. What happens if neither English nor German is in your language list has not been tested.
+TheTap shows its texts in English or German, following the language list of macOS (System Settings → Allgemein → Sprache & Region, _General → Language & Region_). In the same pane you can give a single app its own language. For a quick look at the other language you can start the app from Terminal, e.g. `open /Applications/TheTap.app --args -AppleLanguages '(en)'` (quit TheTap first). The texts of the notification and of the Terminal window follow the same language. If neither English nor German is in your language list, TheTap uses English.
 
 ## Troubleshooting
 

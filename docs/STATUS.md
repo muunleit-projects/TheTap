@@ -4,7 +4,7 @@ Stand: 16.12.2026
 
 ## Aktuelle Phase
 
-Keine. Phase 11 ist am 16.12.2026 abgenommen, Version 1.2.0 ist veröffentlicht und läuft im Alltag. Weitere Phasen sind nicht geplant.
+Keine Phase. Nachtrag zu Phase 11: Englisch als Rückfallsprache (Branch `english-fallback`, von Hand geprüft am 16.12.2026), Release `v1.2.1` offen.
 
 ## Umgebung
 
@@ -13,13 +13,14 @@ Keine. Phase 11 ist am 16.12.2026 abgenommen, Version 1.2.0 ist veröffentlicht 
 - Tap-Repo: https://github.com/muunleit-projects/homebrew-tap (öffentlich), lokal unter `~/Programmieren/homebrew-tap`, letzter Commit `fc2a0ab` („thetap 1.2.0“, vom Release-Workflow). Enthält `Casks/thetap.rb` (Version `1.2.0`), `README.md`, `LICENSE`, die CI (`brew style`, `brew audit --cask --strict`) und `dependabot.yml`. Der Cask ist per `brew trust --cask muunleit-projects/tap/thetap` als vertrauenswürdig eingetragen. Der Tap hat den Deploy Key „TheTap release workflow“ (Lesen und Schreiben), das TheTap-Repo das Secret `TAP_DEPLOY_KEY`.
 - Mac: macOS 26, Xcode 27.2 (27B52), Swift 6.4, xcodegen 2.46.0, Homebrew 7.0.9, git 2.54.0. brew liegt unter `/opt/homebrew/bin/brew`. Editor: Zed ohne KI-Funktionen (ersetzt VS Code seit 04.12.2026); die vier Tasks liegen in `.zed/tasks.json`, `.vscode/` ist gelöscht.
 - CI: Runner `macos-26` mit Xcode 26.6 und Swift 6.3.3.
-- Tests: 130 Tests in 9 Suites, lokal und in der CI grün (CI mit `swift test --build-system swiftbuild`).
+- Tests: 131 Tests in 9 Suites, lokal und in der CI grün (CI mit `swift test --build-system swiftbuild`).
 - Alltagskopie: `/Applications/TheTap.app`, installiert über brew (`thetap 1.2.0`); „Beim Anmelden starten“ ist an. `scripts/install.sh` wird nicht mehr benutzt; zum Entwickeln gilt `scripts/run.sh`.
 - Dokumente: Nur die `README.md` ist englisch; die Dateien in `docs/` bleiben deutsch (siehe `PLAN.md`, „Feste Entscheidungen“).
 - Arbeitsweise: seit 15.12.2026 Claude Code direkt im Repo auf dem Mac (siehe `PLAN.md`, „Arbeitsregeln für die KI“).
 
 ## Zuletzt erledigt
 
+- 16.12.2026: Offene Probleme durchgesehen (URL-Zustellung, „Attest“, Kontextmenü, Warnungen, Kindprozesse, Scroll-Grenze geklärt; Ergebnisse in `SPEC.md`). Englisch als Rückfallsprache gebaut und mit Französisch, Deutsch und Englisch von Hand geprüft.
 - 16.12.2026, Phase 11 abgenommen, Release `v1.2.0`: Abnahme von Hand auf Englisch (orangener Hinweis, „Fehler“, „Offline“; Ergebnis in `SPEC.md`, „Englische Oberfläche“), Version 1.2.0 (`b627d81`). Release-Lauf grün (Cask-Commit `thetap 1.2.0` im Tap), `gh attestation verify` meldet Erfolg. Update 1.1.0 → 1.2.0 über „Alles aktualisieren“, danach alle Texte deutsch wie bisher. `PLAN.md`: Phase 11 abgeschlossen, Arbeitsregeln für Claude Code.
 - 14. und 15.12.2026, Phase 11, Schritte 1 bis 6: String Catalogs erprobt, Texte der App und aus BrewCheck übersetzt, `LocalizationTests`, Dokumente.
 - 14.12.2026, Phase 10 abgenommen, Release `v1.1.0`.
@@ -33,9 +34,8 @@ Mit Verweis, wo ein Punkt erledigt wird. Punkte ohne Verweis gehören zu keiner 
 - `brew uninstall --zap --cask thetap` steht in der README, wurde aber nie ausgeführt. `brew upgrade --cask thetap` lief am 16.12.2026 mit 1.2.0 (Exit-Code 0, „Not upgrading thetap, the latest version is already installed“); ein echtes Update mit diesem Befehl steht noch aus, etwa beim nächsten Release.
 - Nicht von Hand getestet: Fehlerpfade von `UpgradeLauncher`, Fehler von `register()`/`unregister()`, der Zustand `.requiresApproval` beim Login-Start, der Rückfall auf `x-apple.systempreferences:`.
 - Intel: Die Release-Kopie enthält `x86_64`, wurde aber nie auf einem Intel-Mac gestartet.
-- Steht weder Deutsch noch Englisch in der Sprachliste von macOS, zeigt die App Deutsch (geprüft am 16.12.2026). Der Nutzer möchte dann Englisch; die Umsetzung ist offen.
 - Offene Entscheidungen: siehe `PLAN.md`, „Offene Punkte“.
 
 ## Nächster Schritt
 
-Keine Phase offen. Der Nutzer entscheidet, ob eine neue Phase geplant wird (z. B. aus den offenen Problemen oben) oder ob die App erst einmal im Alltag läuft.
+Branch `english-fallback` nach `main` übernehmen und pushen, CI abwarten. Dann Release `v1.2.1` nach `RELEASE.md` und das Update über „Alles aktualisieren“ einspielen (danach auf Deutsch alles wie bisher). Anschließend `STATUS.md` kürzen.
